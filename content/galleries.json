@@ -7,6 +7,7 @@
       "photos": [
         "images/gallery/industrial/firstphotoindustrial.jpg",
         "images/gallery/industrial/06a2744.jpg",
+        "images/gallery/industrial/factory1-copy.jpg",
         "images/gallery/industrial/factory-lady-copy.jpg",
         "images/gallery/industrial/final3.jpg",
         "images/gallery/industrial/img-5928.jpg",
@@ -24,6 +25,7 @@
       "photos": [
         "images/gallery/golden/firstphotogolden.jpg",
         "images/gallery/golden/55b73f46-5396-44c8-a9a7-c1cd087b49cfalisa-copy.jpg",
+        "images/gallery/golden/cao-a-architecture-2.jpg",
         "images/gallery/golden/florence-bridge-copy.jpg",
         "images/gallery/golden/hungary1.jpg",
         "images/gallery/golden/img-3496.jpg",
@@ -53,7 +55,7 @@
       ]
     },
     {
-      "title": "Stills",
+      "title": "Tangible",
       "description": "Quiet details and still moments.",
       "cover": "images/gallery/stills/firstphotostills.jpg",
       "photos": [
@@ -85,7 +87,7 @@
       ]
     },
     {
-      "title": "Landscape",
+      "title": "Vistas",
       "description": "Wide open places.",
       "cover": "images/gallery/landscape/firstphotolandscape.jpg",
       "photos": [
@@ -109,7 +111,7 @@
       ]
     },
     {
-      "title": "People",
+      "title": "Presence",
       "description": "Faces, portraits and personalities.",
       "cover": "images/gallery/people/firstphotopeople.jpg",
       "photos": [
@@ -130,11 +132,12 @@
       ]
     },
     {
-      "title": "Street",
+      "title": "Fleeting",
       "description": "Everyday moments in the city.",
       "cover": "images/gallery/street/firstphotostreet.jpg",
       "photos": [
         "images/gallery/street/firstphotostreet.jpg",
+        "images/gallery/street/cao-a-portrait-2.jpg",
         "images/gallery/street/flash2-copy.jpg",
         "images/gallery/street/flash7-copy.jpg",
         "images/gallery/street/siena10-copy.jpg",
@@ -214,6 +217,10 @@
       1689,
       2400
     ],
+    "images/gallery/golden/cao-a-architecture-2.jpg": [
+      2400,
+      1800
+    ],
     "images/gallery/golden/firstphotogolden.jpg": [
       1561,
       2400
@@ -240,6 +247,10 @@
     ],
     "images/gallery/industrial/factory-lady-copy.jpg": [
       1781,
+      2400
+    ],
+    "images/gallery/industrial/factory1-copy.jpg": [
+      1800,
       2400
     ],
     "images/gallery/industrial/final3.jpg": [
@@ -468,6 +479,10 @@
     ],
     "images/gallery/stills/studio-emulation1-copy.jpg": [
       1714,
+      2400
+    ],
+    "images/gallery/street/cao-a-portrait-2.jpg": [
+      1799,
       2400
     ],
     "images/gallery/street/firstphotostreet.jpg": [
