@@ -260,6 +260,10 @@
       if (el.complete) el.classList.add("loaded");
       else el.addEventListener("load", () => el.classList.add("loaded"));
     });
+    balanceColumns(wall, g.photos.map((p) => {
+      const s = SIZES[img(p)];
+      return s && s[0] ? s[1] / s[0] : 1;
+    }));
 
     if (GALLERIES.length > 1) {
       const prev = GALLERIES[(index - 1 + GALLERIES.length) % GALLERIES.length];
@@ -270,6 +274,81 @@
     }
 
     setupLightbox(g.photos.map(img), wall);
+  }
+
+  // Split the photos into columns whose heights come out as close to equal as
+  // possible, so no column runs far below the others. Each photo's height is
+  // known from its shape, so this is worked out before any photo downloads.
+  function balanceColumns(wall, ratios) {
+    const tiles = [...wall.children];
+    const GAP = 16, MIN_COL = 320, MAX_COLS = 3;
+    let lastCount = 0;
+
+    const arrange = () => {
+      const width = wall.clientWidth - parseFloat(getComputedStyle(wall).paddingLeft) * 2;
+      const count = Math.max(1, Math.min(MAX_COLS, Math.floor((width + GAP) / (MIN_COL + GAP)), tiles.length));
+      if (count === lastCount) return;
+      lastCount = count;
+      const colW = (width - GAP * (count - 1)) / count;
+      const h = ratios.map((r) => r + GAP / colW); // each photo's height plus its gap, in column widths
+
+      const sum = (c) => c.reduce((t, i) => t + h[i], 0);
+      const spread = (cs) => { const s = cs.map(sum); return Math.max(...s) - Math.min(...s); };
+
+      // Put photos one by one into whichever column is shortest so far, then
+      // keep moving or swapping photos between columns while that brings the
+      // column bottoms closer together.
+      const solve = (order) => {
+        const cols = Array.from({ length: count }, () => []);
+        order.forEach((i) => {
+          let best = 0;
+          for (let c = 1; c < count; c++) if (sum(cols[c]) < sum(cols[best])) best = c;
+          cols[best].push(i);
+        });
+        for (let round = 0; round < 500 && count > 1; round++) {
+          const sums = cols.map(sum);
+          let bestGain = 1e-9, move = null;
+          for (let p = 0; p < count; p++) for (let q = 0; q < count; q++) {
+            if (sums[p] <= sums[q]) continue; // only shift height from taller p to shorter q
+            const diff = sums[p] - sums[q];
+            cols[p].forEach((a, ai) => {
+              // Shifting d from p to q lowers their squared heights by 2d(diff - d).
+              const tryShift = (d, bi) => {
+                const gain = 2 * d * (diff - d);
+                if (d > 0 && gain > bestGain) { bestGain = gain; move = [p, q, ai, bi]; }
+              };
+              tryShift(h[a], -1);
+              cols[q].forEach((b, bi) => tryShift(h[a] - h[b], bi));
+            });
+          }
+          if (!move) break;
+          const [p, q, ai, bi] = move;
+          const a = cols[p].splice(ai, 1)[0];
+          if (bi >= 0) cols[p].push(cols[q].splice(bi, 1)[0]);
+          cols[q].push(a);
+        }
+        return cols;
+      };
+
+      // Try several starting orders and keep the most even result. The
+      // shuffles use a fixed seed so the layout is the same on every visit.
+      const inOrder = ratios.map((_, i) => i);
+      let seed = 12345;
+      const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      let cols = solve(inOrder);
+      const starts = [[...inOrder].sort((x, y) => h[y] - h[x])];
+      for (let t = 0; t < 40; t++) starts.push([...inOrder].sort(() => rand() - 0.5));
+      starts.forEach((o) => { const c = solve(o); if (spread(c) < spread(cols) - 1e-9) cols = c; });
+
+      wall.replaceChildren(...cols.map((c) => {
+        const col = document.createElement("div");
+        col.className = "masonry-col";
+        c.sort((x, y) => x - y).forEach((i) => col.append(tiles[i]));
+        return col;
+      }));
+    };
+    arrange();
+    window.addEventListener("resize", arrange);
   }
 
   function setupLightbox(photos, wall) {
