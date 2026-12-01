@@ -1,5 +1,10 @@
 HOW TO ADD PHOTOS
 
+EASIEST: double-click "Add Photos.command" in the website folder. Drag photos
+onto the page that opens, then click "Publish to website".
+
+Or do it by hand:
+
 Drop photos into a folder here and they show up in that gallery:
 
   industrial, golden, antarctic, stills, shapes, landscape, people, street
@@ -13,6 +18,8 @@ Drop photos into a folder here and they show up in that gallery:
 - Delete a photo from a folder to remove it from the site.
 - Make a new folder to create a new gallery.
 - Any shape or size works. iPhone .heic photos work too.
+- Put photos HERE, not in images/gallery/ (that folder is only for the
+  website's automatic copies).
 - Your originals stay here and are never changed or uploaded. The website uses
   smaller copies that are made automatically in images/gallery/.
 

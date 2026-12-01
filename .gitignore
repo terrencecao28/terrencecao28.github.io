@@ -10,3 +10,4 @@ photos/**
 __pycache__/
 /Screenshot *.png
 /Photography Website/
+.removed/

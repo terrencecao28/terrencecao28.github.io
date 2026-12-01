@@ -90,6 +90,19 @@ files: `site.json`, `home.json`, `galleries.json`, `about.json` and
 
 ---
 
+## Adding photos with the Add Photos page (easiest)
+
+Double-click **`Add Photos.command`**. A page opens in your browser where you:
+
+- pick a gallery (or make a new one),
+- drag photos onto it (they're added and resized automatically),
+- remove a photo with the **×** on it (it goes to your Mac's Trash), and
+- click **Publish to website** to put your changes on the live site.
+
+If publishing says it couldn't reach GitHub, your changes are still saved:
+open GitHub Desktop and click **Push origin**. Close the Terminal window
+when you're done.
+
 ## Adding photos from your computer (the easy way)
 
 The `photos/` folder has one folder per gallery (`industrial`, `golden`,

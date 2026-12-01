@@ -139,10 +139,47 @@ def make_web_copy(src, dst, url):
     return True
 
 
+def to_trash(path):
+    """Move a file or folder to the Trash instead of deleting it for good, so
+    nothing removed here is ever lost."""
+    base, ext = os.path.splitext(os.path.basename(path))
+    for trash in (os.path.expanduser("~/.Trash"), os.path.join(ROOT, ".removed")):
+        try:
+            os.makedirs(trash, exist_ok=True)
+            dst, n = os.path.join(trash, base + ext), 2
+            while os.path.exists(dst):
+                dst, n = os.path.join(trash, f"{base} {n}{ext}"), n + 1
+            shutil.move(path, dst)
+            return
+        except OSError:
+            continue  # Trash not reachable: keep it in .removed/ next to the site instead
+
+
+def adopt_stray_photos(name):
+    """A photo put straight into images/gallery/<folder>/ (instead of
+    photos/<folder>/) is moved into photos/<folder>/, so it's kept and shown
+    rather than being treated as a leftover. Web copies the script makes always
+    have tidy lowercase names, so anything else was put there by hand."""
+    web_folder = os.path.join(WEB_DIR, name)
+    if not os.path.isdir(web_folder):
+        return
+    for f in os.listdir(web_folder):
+        src = os.path.join(web_folder, f)
+        if (f.startswith(".") or not os.path.isfile(src) or f.endswith(".tmp.jpg")
+                or os.path.splitext(f)[1].lower() not in IMAGE_EXTS or web_name(f) == f):
+            continue
+        dst = os.path.join(PHOTOS_DIR, name, f)
+        if os.path.exists(dst):
+            continue  # the original is already there; this copy gets tidied below
+        shutil.move(src, dst)
+        say(f"  Moved {os.path.relpath(src, ROOT)} into photos/{name}/")
+
+
 def sync_folder(name):
     """Make web copies for one photos/ folder. Returns the web paths, in order,
     plus the web path of the "firstphoto" cover (or None)."""
     folder = os.path.join(PHOTOS_DIR, name)
+    adopt_stray_photos(name)
     files = originals_in(folder)
     first = next((f for f in files if f.lower().startswith("firstphoto")), None)
     if first:
@@ -161,8 +198,8 @@ def sync_folder(name):
         web_folder = os.path.join(base, name)
         if os.path.isdir(web_folder):
             for f in os.listdir(web_folder):
-                if f not in used:
-                    os.remove(os.path.join(web_folder, f))
+                if f not in used and not f.startswith("."):
+                    to_trash(os.path.join(web_folder, f))
     cover = f"{WEB_URL}/{name}/{web_name(first)}" if first else None
     return paths, (cover if cover in paths else None)
 
@@ -242,7 +279,7 @@ def sync_galleries():
         if os.path.isdir(base):
             for name in os.listdir(base):
                 if not os.path.isdir(os.path.join(PHOTOS_DIR, name)) and os.path.isdir(os.path.join(base, name)):
-                    shutil.rmtree(os.path.join(base, name))
+                    to_trash(os.path.join(base, name))
 
     data["sizes"] = {k: SIZES[k] for k in sorted(SEEN) if k in SIZES}
 
