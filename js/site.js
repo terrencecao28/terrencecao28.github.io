@@ -113,9 +113,9 @@
       picks = picks.slice(0, 6);
     }
     const photo = (src, i) => `
-      <a class="strip-photo" href="galleries.html" style="animation-delay:${200 + i * 110}ms">
+      <button type="button" class="strip-photo" data-i="${i}" aria-label="View photo ${i + 1} full screen" style="animation-delay:${200 + i * 110}ms">
         <img src="${esc(small(src))}" alt="Photograph by Terrence Cao">
-      </a>`;
+      </button>`;
     const signature = HOME.signature
       ? `<img src="${esc(img(HOME.signature))}" alt="${esc(SITE.name)}">`
       : `<span>${esc(SITE.name)}</span>`;
@@ -151,6 +151,12 @@
       strip.insertAdjacentHTML("beforeend", `<div class="strip-side">${talls(sides[1])}${stack(sides[1])}</div>`);
       const tiles = [...strip.querySelectorAll(".strip-photo")];
       tiles.forEach((t) => t.classList.add("sized"));
+
+      // Clicking a photo opens it full screen; the arrows step through all six
+      // in the order they appear, left to right.
+      const ordered = [];
+      sides.forEach((s) => s.wide.concat(s.tall).forEach((p) => { ordered[p.i] = img(p.src); }));
+      setupLightbox(ordered, strip);
 
       // Work out the largest height that fits, then size every photo exactly.
       const fit = () => {
