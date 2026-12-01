@@ -13,6 +13,7 @@
         "images/gallery/industrial/img-5928.jpg",
         "images/gallery/industrial/pirate-lady-copy.jpg",
         "images/gallery/industrial/siena9-copy.jpg",
+        "images/gallery/industrial/untitled-film-stills3-copy.jpg",
         "images/gallery/industrial/untitled-film-stills-2-copy.jpg",
         "images/gallery/industrial/urbanlandscape3-copy.jpg",
         "images/gallery/industrial/urbanlandscape5-copy.jpg"
@@ -78,11 +79,15 @@
       "cover": "images/gallery/shapes/firstphotoshapes.jpg",
       "photos": [
         "images/gallery/shapes/firstphotoshapes.jpg",
+        "images/gallery/shapes/archi2-copy.jpg",
+        "images/gallery/shapes/archi7-copy.jpg",
         "images/gallery/shapes/architecture1.jpg",
         "images/gallery/shapes/architecture5-copy.jpg",
+        "images/gallery/shapes/bauhaus3-copy.jpg",
         "images/gallery/shapes/cactus1-copy.jpg",
         "images/gallery/shapes/img-2859.jpg",
         "images/gallery/shapes/img-3499.jpg",
+        "images/gallery/shapes/top-program2-copy.jpg",
         "images/gallery/shapes/toparchitecture2-copy.jpg"
       ]
     },
@@ -116,6 +121,7 @@
       "cover": "images/gallery/people/firstphotopeople.jpg",
       "photos": [
         "images/gallery/people/firstphotopeople.jpg",
+        "images/gallery/people/cao-b-travel-1.jpg",
         "images/gallery/people/dad-yellow-car-copy.jpg",
         "images/gallery/people/emile3-copy.jpg",
         "images/gallery/people/emile13-copy.jpg",
@@ -277,6 +283,10 @@
       2400,
       1350
     ],
+    "images/gallery/industrial/untitled-film-stills3-copy.jpg": [
+      2400,
+      1350
+    ],
     "images/gallery/industrial/urbanlandscape3-copy.jpg": [
       2400,
       1920
@@ -353,6 +363,10 @@
       2400,
       1600
     ],
+    "images/gallery/people/cao-b-travel-1.jpg": [
+      1800,
+      2400
+    ],
     "images/gallery/people/dad-yellow-car-copy.jpg": [
       1610,
       2400
@@ -409,6 +423,14 @@
       2400,
       1800
     ],
+    "images/gallery/shapes/archi2-copy.jpg": [
+      2400,
+      1600
+    ],
+    "images/gallery/shapes/archi7-copy.jpg": [
+      2400,
+      1600
+    ],
     "images/gallery/shapes/architecture1.jpg": [
       2400,
       1600
@@ -416,6 +438,10 @@
     "images/gallery/shapes/architecture5-copy.jpg": [
       2400,
       1600
+    ],
+    "images/gallery/shapes/bauhaus3-copy.jpg": [
+      1600,
+      2400
     ],
     "images/gallery/shapes/cactus1-copy.jpg": [
       1616,
@@ -432,6 +458,10 @@
     "images/gallery/shapes/img-3499.jpg": [
       1600,
       2400
+    ],
+    "images/gallery/shapes/top-program2-copy.jpg": [
+      2400,
+      1600
     ],
     "images/gallery/shapes/toparchitecture2-copy.jpg": [
       1919,
