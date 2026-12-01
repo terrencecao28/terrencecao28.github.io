@@ -27,6 +27,7 @@
         "images/gallery/golden/firstphotogolden.jpg",
         "images/gallery/golden/55b73f46-5396-44c8-a9a7-c1cd087b49cfalisa-copy.jpg",
         "images/gallery/golden/cao-a-architecture-2.jpg",
+        "images/gallery/golden/cao-a-landscape-12.jpg",
         "images/gallery/golden/florence-bridge-copy.jpg",
         "images/gallery/golden/hungary1.jpg",
         "images/gallery/golden/img-3496.jpg",
@@ -226,6 +227,10 @@
     "images/gallery/golden/cao-a-architecture-2.jpg": [
       2400,
       1800
+    ],
+    "images/gallery/golden/cao-a-landscape-12.jpg": [
+      1884,
+      2400
     ],
     "images/gallery/golden/firstphotogolden.jpg": [
       1561,
