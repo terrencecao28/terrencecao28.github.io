@@ -11,6 +11,9 @@ Drop photos into a folder here and they show up in that gallery:
       -> the gallery with that name
   _home
       -> the 6 photos on the home page (only the first 6 are used)
+  _awards/<award name>
+      -> the photos for that award (shown when someone clicks the award's
+         logo on the About page). There's one folder per award.
 
 - Photos show in filename order. Name them 01.jpg, 02.jpg... to choose it.
 - Name a photo starting with "firstphoto" (e.g. firstphotogolden.jpg) to make

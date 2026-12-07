@@ -9,56 +9,117 @@
       "details": "2x gold key, 5x silver keys, 5x HM",
       "year": "",
       "logo": "images/awards/scholastic.png",
-      "link": "https://www.artandwriting.org/"
+      "link": "https://www.artandwriting.org/",
+      "photos": [
+        "images/gallery/_awards/scholastic-regionals/55b73f46-5396-44c8-a9a7-c1cd087b49cfalisa-copy.jpg",
+        "images/gallery/_awards/scholastic-regionals/cao-a-architecture-1.jpg",
+        "images/gallery/_awards/scholastic-regionals/cao-a-architecture-2.jpg",
+        "images/gallery/_awards/scholastic-regionals/cao-a-environmental-portrait-1.jpg",
+        "images/gallery/_awards/scholastic-regionals/cao-a-environmental-portrait-2.jpg",
+        "images/gallery/_awards/scholastic-regionals/cao-a-environmental-portrait-3.jpg",
+        "images/gallery/_awards/scholastic-regionals/cao-a-landscape-1.jpg",
+        "images/gallery/_awards/scholastic-regionals/cao-a-travel-1.jpg",
+        "images/gallery/_awards/scholastic-regionals/cao-b-architecture-3.jpg",
+        "images/gallery/_awards/scholastic-regionals/cao-b-nature-2.jpg",
+        "images/gallery/_awards/scholastic-regionals/cao-b-travel-1.jpg",
+        "images/gallery/_awards/scholastic-regionals/dad-yellow-car-copy.jpg"
+      ]
     },
     {
       "title": "Scholastic Nationals",
       "details": "1x gold medal, 1x silver medal",
       "year": "",
       "logo": "images/awards/scholastic.png",
-      "link": "https://www.artandwriting.org/"
+      "link": "https://www.artandwriting.org/",
+      "photos": [
+        "images/gallery/_awards/scholastic-nationals/cao-a-environmental-portrait-1-copy.jpg",
+        "images/gallery/_awards/scholastic-nationals/cao-b-architecture-3-copy.jpg"
+      ]
     },
     {
       "title": "ATPI Top Program",
       "details": "2x state champs",
       "year": "",
       "logo": "images/awards/atpi.png",
-      "link": "https://atpi.org/"
+      "link": "https://atpi.org/",
+      "photos": [
+        "images/gallery/_awards/atpi-top-program/antarctica10-copy-3.jpg",
+        "images/gallery/_awards/atpi-top-program/cao-a-architecture-1-copy.jpg",
+        "images/gallery/_awards/atpi-top-program/cao-a-environmental-portrait-1-copy-2.jpg",
+        "images/gallery/_awards/atpi-top-program/industrial-collapse-copy.jpg"
+      ]
     },
     {
       "title": "ATPI Fall Photo Contest",
       "details": "1x 1st, 2x 2nd, 3x 3rd, 1x First HM, 5x HM",
       "year": "",
       "logo": "images/awards/atpi.png",
-      "link": "https://atpi.org/"
+      "link": "https://atpi.org/",
+      "photos": [
+        "images/gallery/_awards/atpi-fall-photo-contest/antarctica15-copy-2.jpg",
+        "images/gallery/_awards/atpi-fall-photo-contest/beach2-copy-2.jpg",
+        "images/gallery/_awards/atpi-fall-photo-contest/cao-a-environmental-portrait-2-copy-2.jpg",
+        "images/gallery/_awards/atpi-fall-photo-contest/cao-b-nature-2-copy-2.jpg",
+        "images/gallery/_awards/atpi-fall-photo-contest/cao-b-time-exposure-1-copy.jpg",
+        "images/gallery/_awards/atpi-fall-photo-contest/cao-b-travel-1-copy.jpg",
+        "images/gallery/_awards/atpi-fall-photo-contest/dad-yellow-car-ad-copy-2.jpg",
+        "images/gallery/_awards/atpi-fall-photo-contest/florence-bridge-copy-2.jpg",
+        "images/gallery/_awards/atpi-fall-photo-contest/industrial-collapse-copy-2.jpg",
+        "images/gallery/_awards/atpi-fall-photo-contest/pirate-lady-copy-2.jpg",
+        "images/gallery/_awards/atpi-fall-photo-contest/seal11-copy-3.jpg",
+        "images/gallery/_awards/atpi-fall-photo-contest/whale2-copy-3.jpg"
+      ]
     },
     {
       "title": "ATPI Texas Imagemaker",
       "details": "Ranked top 10 in Texas",
       "year": "",
       "logo": "images/awards/atpi.png",
-      "link": "https://atpi.org/"
+      "link": "https://atpi.org/",
+      "gallery": false
     },
     {
       "title": "TPS International Student Contest",
       "details": "1x 2nd, 1x 3rd, 4x HM",
       "year": "",
       "logo": "images/awards/tps.png",
-      "link": "https://texasphoto.org/"
+      "link": "https://texasphoto.org/",
+      "photos": [
+        "images/gallery/_awards/tps-international-student-contest/06a2744-copy.jpg",
+        "images/gallery/_awards/tps-international-student-contest/cao-a-environmental-portrait-2-copy.jpg",
+        "images/gallery/_awards/tps-international-student-contest/corridor-to-gold-copy.jpg",
+        "images/gallery/_awards/tps-international-student-contest/factory-lady-copy.jpg",
+        "images/gallery/_awards/tps-international-student-contest/tuscan-landscape5-copy-2.jpg",
+        "images/gallery/_awards/tps-international-student-contest/yellow-car-key-copy-2.jpg"
+      ]
     },
     {
       "title": "Young American Talent",
       "details": "3x nominations",
       "year": "",
       "logo": "images/awards/young-american-talent.png",
-      "link": "https://yat2026.artcall.org/"
+      "link": "https://yat2026.artcall.org/",
+      "photos": [
+        "images/gallery/_awards/young-american-talent/antarctica16-copy-2.jpg",
+        "images/gallery/_awards/young-american-talent/cao-a-environmental-portrait-1-copy-2.jpg",
+        "images/gallery/_awards/young-american-talent/cao-b-nature-2-copy-2.jpg"
+      ]
     },
     {
       "title": "Heard Nature Photographer",
       "details": "3x 2nd, 2x 3rd, 2x HM",
       "year": "",
       "logo": "images/awards/heard-nature-photographers.png",
-      "link": "https://heardnaturephotographers.com/"
+      "link": "https://heardnaturephotographers.com/",
+      "photos": [
+        "images/gallery/_awards/heard-nature-photographer/antarctica10-copy-2.jpg",
+        "images/gallery/_awards/heard-nature-photographer/cao-b-nature-2-copy.jpg",
+        "images/gallery/_awards/heard-nature-photographer/penguin15-copy-2.jpg",
+        "images/gallery/_awards/heard-nature-photographer/penguin23-copy-2.jpg",
+        "images/gallery/_awards/heard-nature-photographer/penguin27-copy-2.jpg",
+        "images/gallery/_awards/heard-nature-photographer/seal11-copy-2.jpg",
+        "images/gallery/_awards/heard-nature-photographer/whale2-copy-2.jpg"
+      ]
     }
   ],
   "buttonText": "Work with me"

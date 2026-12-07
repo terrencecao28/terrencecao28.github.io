@@ -434,6 +434,11 @@ a.award-logo { transition: opacity .2s; }
 a.award-logo:hover { opacity: .8; }
 .award-text { flex: 1; display: grid; gap: 2px; min-width: 0; }
 .award-title { color: var(--text); font-size: .95rem; }
+a.award-title { justify-self: start; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; transition: text-decoration-color .2s; }
+a.award-title:hover { text-decoration-color: currentColor; }
+.award-site { color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.award-site:hover { text-decoration-color: currentColor; }
+.award-empty { padding: 0 var(--gutter) 80px; color: var(--muted); }
 .award-org { font-size: .8rem; color: var(--muted); }
 .award-year { font-size: .85rem; color: var(--muted); white-space: nowrap; }
 .button {

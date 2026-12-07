@@ -145,7 +145,19 @@ content:
           - name: link
             label: Website link
             type: string
-            description: Clicking the logo opens this page in a new tab. Leave empty for no link.
+            description: Clicking the award's title opens this page in a new tab. Leave empty for no link.
+          - name: gallery
+            label: Has a photo gallery
+            type: boolean
+            default: true
+            description: Turn off to remove this award's gallery. Its logo then isn't a link.
+          - name: photos
+            label: Award photos
+            type: image
+            description: The photos shown when someone clicks this award's logo. Drag to change the order.
+            options:
+              multiple:
+                max: 200
       - name: buttonText
         label: Button text
         type: string

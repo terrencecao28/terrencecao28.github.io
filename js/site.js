@@ -7,6 +7,7 @@
     home: ["home", "galleries"],
     galleries: ["galleries"],
     gallery: ["galleries"],
+    award: ["about", "galleries"],
     about: ["about"],
     contact: ["contact"],
   };
@@ -58,7 +59,7 @@
       </a>
       <nav class="nav">
         ${link("galleries.html", "Galleries", ["galleries", "gallery"])}
-        ${link("about.html", "About", ["about"])}
+        ${link("about.html", "About", ["about", "award"])}
         ${link("contact.html", "Contact", ["contact"])}
       </nav>
       ${SITE.instagram ? `
@@ -258,18 +259,7 @@
       <h1>${esc(g.title)}</h1>
       ${g.description ? `<p>${esc(g.description)}</p>` : ""}`;
 
-    wall.innerHTML = g.photos.map((p, i) => `
-      <button type="button" data-i="${i}" aria-label="Open photo ${i + 1}">
-        <img src="${esc(small(p))}" alt="${esc(`${g.title} photograph ${i + 1} by Terrence Cao`)}" loading="lazy"${SIZES[img(p)] ? ` width="${SIZES[img(p)][0]}" height="${SIZES[img(p)][1]}"` : ""}>
-      </button>`).join("");
-    wall.querySelectorAll("img").forEach((el) => {
-      if (el.complete) el.classList.add("loaded");
-      else el.addEventListener("load", () => el.classList.add("loaded"));
-    });
-    balanceColumns(wall, g.photos.map((p) => {
-      const s = SIZES[img(p)];
-      return s && s[0] ? s[1] / s[0] : 1;
-    }));
+    renderWall(wall, g.photos, g.title);
 
     if (GALLERIES.length > 1) {
       const prev = GALLERIES[(index - 1 + GALLERIES.length) % GALLERIES.length];
@@ -280,6 +270,64 @@
     }
 
     setupLightbox(g.photos.map(img), wall);
+  }
+
+  // The column of photos on a gallery or award page.
+  function renderWall(wall, photos, title) {
+    wall.innerHTML = photos.map((p, i) => `
+      <button type="button" data-i="${i}" aria-label="Open photo ${i + 1}">
+        <img src="${esc(small(p))}" alt="${esc(`${title} photograph ${i + 1} by Terrence Cao`)}" loading="lazy"${SIZES[img(p)] ? ` width="${SIZES[img(p)][0]}" height="${SIZES[img(p)][1]}"` : ""}>
+      </button>`).join("");
+    wall.querySelectorAll("img").forEach((el) => {
+      if (el.complete) el.classList.add("loaded");
+      else el.addEventListener("load", () => el.classList.add("loaded"));
+    });
+    balanceColumns(wall, photos.map((p) => {
+      const s = SIZES[img(p)];
+      return s && s[0] ? s[1] / s[0] : 1;
+    }));
+  }
+
+  /* ---------- Award gallery page: award.html?a=award-name ---------- */
+  function renderAward(SITE, ABOUT) {
+    const AWARDS = (ABOUT.awards || []).filter((a) => a && a.title && a.gallery !== false)
+      .map((a) => ({ ...a, slug: slugify(a.title), photos: (a.photos || []).filter(Boolean) }));
+    const slug = new URLSearchParams(location.search).get("a");
+    const index = AWARDS.findIndex((a) => a.slug === slug);
+    const a = AWARDS[index];
+    const head = document.getElementById("gallery-head");
+    const wall = document.getElementById("masonry");
+    const back = `<a class="back-link" href="about.html">&larr; All awards</a>`;
+
+    if (!a) {
+      head.innerHTML = `${back}<h1>Award not found</h1>`;
+      return;
+    }
+    document.title = `${a.title} — ${SITE.name}`;
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.content = `Award-winning photographs by Terrence Cao in the ${a.title}${a.details ? ": " + a.details : "."}`;
+    document.head.appendChild(Object.assign(document.createElement("link"),
+      { rel: "canonical", href: `https://terrencecaophoto.com/award.html?a=${encodeURIComponent(a.slug)}` }));
+    head.innerHTML = `
+      ${back}
+      <h1>${esc(a.title)}</h1>
+      ${a.details ? `<p>${esc(a.details)}${a.year ? ` &middot; ${esc(a.year)}` : ""}</p>` : ""}
+      ${a.link ? `<p><a class="award-site" href="${esc(a.link)}" target="_blank" rel="noopener">Visit the competition website &rarr;</a></p>` : ""}`;
+
+    if (a.photos.length) {
+      renderWall(wall, a.photos, a.title);
+      setupLightbox(a.photos.map(img), wall);
+    } else {
+      wall.outerHTML = `<p class="award-empty">Photos coming soon.</p>`;
+    }
+
+    if (AWARDS.length > 1) {
+      const prev = AWARDS[(index - 1 + AWARDS.length) % AWARDS.length];
+      const next = AWARDS[(index + 1) % AWARDS.length];
+      document.getElementById("gallery-nav").innerHTML = `
+        <a href="award.html?a=${encodeURIComponent(prev.slug)}">&larr; ${esc(prev.title)}</a>
+        <a href="award.html?a=${encodeURIComponent(next.slug)}">${esc(next.title)} &rarr;</a>`;
+    }
   }
 
   // Split the photos into columns whose heights come out as close to equal as
@@ -446,11 +494,13 @@
         <h2>${esc(ABOUT.awardsHeading || "Awards")}</h2>
         <ul class="awards">${ABOUT.awards.map((a) => `
           <li class="award">
-            ${a.link
-              ? `<a class="award-logo" href="${esc(a.link)}" target="_blank" rel="noopener" aria-label="${esc(a.title || "")} website">${a.logo ? `<img src="${esc(img(a.logo))}" alt="">` : ""}</a>`
-              : `<span class="award-logo">${a.logo ? `<img src="${esc(img(a.logo))}" alt="${esc(a.title || "")}">` : ""}</span>`}
+            ${a.title && a.gallery !== false
+              ? `<a class="award-logo" href="award.html?a=${encodeURIComponent(slugify(a.title))}" aria-label="${esc(a.title)} photos">${a.logo ? `<img src="${esc(img(a.logo))}" alt="">` : ""}</a>`
+              : `<span class="award-logo">${a.logo ? `<img src="${esc(img(a.logo))}" alt="">` : ""}</span>`}
             <span class="award-text">
-              <span class="award-title">${esc(a.title || "")}</span>
+              ${a.link
+                ? `<a class="award-title" href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.title || "")}</a>`
+                : `<span class="award-title">${esc(a.title || "")}</span>`}
               ${a.details ? `<span class="award-org">${esc(a.details)}</span>` : ""}
             </span>
             ${a.year ? `<span class="award-year">${esc(a.year)}</span>` : ""}
@@ -586,6 +636,7 @@
     if (page === "home") renderHome(SITE, data.home || {}, GALLERIES);
     if (page === "galleries") renderGalleries(GALLERIES);
     if (page === "gallery") renderGallery(SITE, GALLERIES);
+    if (page === "award") renderAward(SITE, data.about || {});
     if (page === "about") renderAbout(data.about);
     if (page === "contact") renderContact(SITE, data.contact);
   }

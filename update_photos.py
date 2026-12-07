@@ -14,6 +14,10 @@ HOW THE FOLDERS WORK
   firstphoto...       Name a photo starting with "firstphoto" (for example
                       firstphotogolden.jpg) to make it the gallery's cover.
   photos/_home/       Up to 6 photos for the home page, in filename order.
+  photos/_awards/<award>/
+                      The photos shown on that award's gallery page (opened by
+                      clicking the award's logo on the About page). One folder
+                      per award on the About page, made automatically.
   _info.txt           Optional title and description for each folder.
 
 Your original files stay in photos/ on your Mac and are never changed or
@@ -38,6 +42,8 @@ SMALL_DIR = os.path.join(ROOT, "images", "small")
 SMALL_URL = "images/small"
 GALLERIES_FILE = os.path.join(ROOT, "content", "galleries.json")
 HOME_FILE = os.path.join(ROOT, "content", "home.json")
+ABOUT_FILE = os.path.join(ROOT, "content", "about.json")
+AWARDS_DIR = "_awards"  # photos/_awards/<award>/ holds the photos for each award's gallery
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".tif", ".tiff", ".heic", ".heif"}
 MAX_EDGE = 2400  # longest side, in pixels, of the photos on the website
 SMALL_EDGE = 1200  # quicker-loading copies used in the photo grids and home page
@@ -307,12 +313,48 @@ def sync_home():
     return False
 
 
+def sync_awards():
+    """Each award on the About page gets a folder, photos/_awards/<award>/,
+    whose photos make up that award's gallery."""
+    with open(ABOUT_FILE, encoding="utf-8") as f:
+        before = f.read()
+    about = json.loads(before)
+    awards_root = os.path.join(PHOTOS_DIR, AWARDS_DIR)
+    os.makedirs(awards_root, exist_ok=True)
+    wanted = set()
+    for award in about.get("awards") or []:
+        name = slugify(award.get("title", ""))
+        if not name or award.get("gallery") is False:
+            continue
+        wanted.add(name)
+        rel = f"{AWARDS_DIR}/{name}"
+        os.makedirs(os.path.join(PHOTOS_DIR, rel), exist_ok=True)
+        folder_photos, _ = sync_folder(rel)
+        ours = (f"{WEB_URL}/{rel}/", f"photos/{rel}/")
+        others = [p for p in award.get("photos") or []
+                  if not (isinstance(p, str) and p.startswith(ours)) and not missing(p)]
+        award["photos"] = folder_photos + others
+    # Web copies for awards that were renamed or removed are cleared away.
+    for base in (WEB_DIR, SMALL_DIR):
+        web_root = os.path.join(base, AWARDS_DIR)
+        if os.path.isdir(web_root):
+            for name in os.listdir(web_root):
+                if name not in wanted and os.path.isdir(os.path.join(web_root, name)):
+                    to_trash(os.path.join(web_root, name))
+    if save_if_changed(ABOUT_FILE, about, before):
+        for a in about.get("awards") or []:
+            say(f"  Award {a.get('title', '')}: {len(a.get('photos') or [])} photo(s)")
+        return True
+    return False
+
+
 def main():
     if not os.path.isdir(PHOTOS_DIR):
         sys.exit("No photos/ folder found next to this script.")
     with open(GALLERIES_FILE, encoding="utf-8") as f:
         SIZES.update(json.load(f).get("sizes") or {})
     changed = sync_home()  # first, so its photo sizes are saved too
+    changed = sync_awards() or changed  # also before the galleries, for the same reason
     changed = sync_galleries() or changed
     say("Photos updated. Refresh the page to see them." if changed else "Everything is already up to date.")
 
