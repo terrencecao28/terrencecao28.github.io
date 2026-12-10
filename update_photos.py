@@ -18,7 +18,10 @@ HOW THE FOLDERS WORK
                       The photos shown on that award's gallery page (opened by
                       clicking the award's logo on the About page). One folder
                       per award on the About page, made automatically.
-  _info.txt           Optional title and description for each folder.
+  _info.txt           Optional title and description for each folder, and
+                      "cover position" (top, center, bottom or a % such as
+                      80%) to choose which part of the cover shows on the
+                      gallery's tile.
 
 Your original files stay in photos/ on your Mac and are never changed or
 uploaded. The website uses smaller copies (2400px, made automatically) that
@@ -273,6 +276,8 @@ def sync_galleries():
         if (folder_photos and is_demo(cover)) or cover.startswith(ours):
             cover = ""
         gallery["cover"] = first_cover or cover
+        if info.get("cover position"):
+            gallery["coverPosition"] = info["cover position"]
 
     # A photo whose file is gone (or whose whole folder was removed) is dropped.
     for g in galleries:

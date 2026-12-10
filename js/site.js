@@ -214,11 +214,19 @@
 
 
   /* ---------- Galleries: gallery tiles ---------- */
+  // Which part of the cover photo the tile shows when it has to crop it:
+  // "top", "center", "bottom", or a percentage down the photo such as "80%".
+  function coverStyle(position) {
+    const p = String(position || "").trim().toLowerCase();
+    const y = { top: "0%", center: "50%", middle: "50%", bottom: "100%" }[p] ||
+      (/^\d{1,3}(\.\d+)?%$/.test(p) ? p : "");
+    return y ? ` style="object-position:50% ${y};transform-origin:50% ${y}"` : "";
+  }
   function renderGalleries(GALLERIES) {
     const grid = document.getElementById("portfolio-grid");
     grid.innerHTML = GALLERIES.map((g, i) => `
       <a class="tile" href="gallery.html?g=${encodeURIComponent(g.slug)}" style="animation-delay:${i * 120}ms">
-        <img src="${esc(small(g.cover || g.photos[0]))}" alt="${esc(`${g.title} photography by Terrence Cao`)}" loading="${i < 4 ? "eager" : "lazy"}">
+        <img src="${esc(small(g.cover || g.photos[0]))}" alt="${esc(`${g.title} photography by Terrence Cao`)}" loading="${i < 4 ? "eager" : "lazy"}"${coverStyle(g.coverPosition)}>
         <div class="tile-overlay">
           <h2 class="tile-title">${esc(g.title)}</h2>
           <span class="tile-count">${g.photos.length} photograph${g.photos.length === 1 ? "" : "s"}</span>
@@ -405,84 +413,509 @@
     window.addEventListener("resize", arrange);
   }
 
+  /* ---------- Lightbox ----------
+     Clicking a photo grows it out of its spot in the grid to full size, and
+     closing shrinks it back into place. Everything moves on springs written
+     out below (no animation library). Swipe sideways between photos, drag
+     down to close. With "reduce motion" turned on, it cross-fades instead. */
+  const STEP = 1 / 240; // springs are advanced in small fixed steps
+  // x: current value, v: velocity per second, target: where it's heading
+  function stepSpring(s, dt, response = 0.4) {
+    const k = ((2 * Math.PI) / response) ** 2; // stiffness
+    const c = (4 * Math.PI) / response;        // damping ratio 1 = no bounce
+    s.v += (-k * (s.x - s.target) - c * s.v) * dt;
+    s.x += s.v * dt;
+  }
+  const makeSpring = (x, eps) => ({ x, v: 0, target: x, eps });
+  // Once a spring has all but stopped, put it exactly on its target.
+  const settle = (s) => {
+    if (Math.abs(s.x - s.target) > s.eps || Math.abs(s.v) > s.eps * 10) return false;
+    s.x = s.target;
+    s.v = 0;
+    return true;
+  };
+  const freeze = (s) => { s.target = s.x; s.v = 0; };
+  const put = (s, x) => { s.x = s.target = x; s.v = 0; };
+  const rubber = (over, size) => (1 - 1 / (over * 0.55 / size + 1)) * size;
+  const unrubber = (y, size) => (1 / (1 - Math.min(y / size, 0.999)) - 1) * size / 0.55;
+  const mix = (a, b, t) => (t === 1 ? b : t === 0 ? a : a + (b - a) * t);
+  const mixRect = (a, b, t) => ({ x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), w: mix(a.w, b.w, t), h: mix(a.h, b.h, t) });
+  const rectOf = (el) => {
+    const r = el && el.getBoundingClientRect();
+    return r && r.width ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
+  };
+
   function setupLightbox(photos, wall) {
+    const N = photos.length;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const still = () => motion.matches;
     const lb = document.createElement("div");
     lb.className = "lightbox";
     lb.setAttribute("role", "dialog");
     lb.setAttribute("aria-modal", "true");
+    lb.setAttribute("aria-label", "Photo viewer");
     lb.innerHTML = `
-      <img alt="">
-      <button class="lb-btn lb-close" aria-label="Close">&times;</button>
-      <button class="lb-btn lb-prev" aria-label="Previous">&#8249;</button>
-      <button class="lb-btn lb-next" aria-label="Next">&#8250;</button>
-      <div class="lb-counter"></div>`;
+      <div class="lb-bg"></div>
+      <div class="lb-slides"></div>
+      <div class="lb-ghosts"></div>
+      <div class="lb-controls">
+        <button type="button" class="lb-btn lb-close" aria-label="Close">&times;</button>
+        <button type="button" class="lb-btn lb-prev" aria-label="Previous">&#8249;</button>
+        <button type="button" class="lb-btn lb-next" aria-label="Next">&#8250;</button>
+        <div class="lb-counter"></div>
+      </div>`;
     document.body.append(lb);
-    const view = lb.querySelector("img");
-    const counter = lb.querySelector(".lb-counter");
-    let current = 0;
+    const $ = (sel) => lb.querySelector(sel);
+    const bg = $(".lb-bg"), slidesEl = $(".lb-slides"), ghostsEl = $(".lb-ghosts");
+    const controls = $(".lb-controls"), counter = $(".lb-counter");
+    const closeBtn = $(".lb-close"), prevBtn = $(".lb-prev"), nextBtn = $(".lb-next");
 
-    // Full-size photos are big, so each one first appears as the smaller grid
-    // copy (usually already downloaded) and sharpens once the full one arrives.
-    // The photos either side are fetched ahead of time so the arrows feel instant.
-    const fetched = {};
-    const fetchPhoto = (src) => {
-      if (!fetched[src]) {
-        const im = new Image();
-        fetched[src] = new Promise((done) => { im.onload = () => done(true); im.onerror = () => done(false); });
-        im.src = src;
-        fetched[src].im = im; // keep it alive so the browser keeps it cached
-      }
-      return fetched[src];
+    const thumbBtn = (i) => wall.querySelector(`button[data-i="${i}"]`);
+    const thumbImg = (i) => { const b = thumbBtn(i); return b && b.querySelector("img"); };
+
+    // Screen size, the room left around a full-size photo for the controls,
+    // and the distance from one photo to the next in the strip.
+    let W = 0, H = 0, S = 0, padX = 20, padY = 56;
+    const measure = () => {
+      W = lb.clientWidth || window.innerWidth;
+      H = lb.clientHeight || window.innerHeight;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      padX = 1.25 * rem;
+      padY = 3.5 * rem;
+      S = W + 2.5 * rem;
     };
-    // Size the photo to its final on-screen size up front, so the quick copy
-    // and the sharp one take up exactly the same space.
-    const fitView = (dims) => {
-      view.style.width = view.style.height = "";
-      if (!dims) return;
-      const cs = getComputedStyle(view);
-      const s = Math.min(parseFloat(cs.maxWidth) / dims[0], parseFloat(cs.maxHeight) / dims[1], 1);
-      if (s > 0) { view.style.width = dims[0] * s + "px"; view.style.height = dims[1] * s + "px"; }
+    const shapeOf = (i) => {
+      const d = SIZES[photos[i]];
+      if (d && d[0] && d[1]) return d;
+      const t = thumbImg(i);
+      if (t && t.naturalWidth) return [t.naturalWidth, t.naturalHeight];
+      const r = rectOf(t);
+      return r ? [r.w, r.h] : [3, 2];
     };
-    window.addEventListener("resize", () => fitView(SIZES[photos[current]]));
-    const show = (i) => {
-      current = (i + photos.length) % photos.length;
-      const full = photos[current], quick = small(full), dims = SIZES[full];
-      fitView(dims);
-      view.src = quick;
-      if (quick !== full) {
-        const want = current;
-        fetchPhoto(full).then((ok) => { if (ok && current === want) view.src = full; });
-      }
-      counter.textContent = `${current + 1} / ${photos.length}`;
-      [1, -1, 2].forEach((d) => {
-        const p = photos[(current + d + photos.length) % photos.length];
-        fetchPhoto(small(p)).then(() => fetchPhoto(p));
+    // Full size: as large as fits on screen, whole and uncropped, centred.
+    const fullRect = (i) => {
+      const [w, h] = shapeOf(i);
+      const s = Math.max(0, Math.min((W - 2 * padX) / w, (H - 2 * padY) / h));
+      return { x: (W - w * s) / 2, y: (H - h * s) / 2, w: w * s, h: h * s };
+    };
+    // Where the photo sits in the grid (a speck in the middle if it's missing).
+    const thumbRect = (i, F) => rectOf(thumbImg(i)) ||
+      { x: F.x + F.w / 2 - 1, y: F.y + F.h / 2 - 1, w: 2, h: (2 * F.h) / F.w };
+
+    // One slide per photo near the one on show, side by side in a strip.
+    const slides = new Map();
+    const place = (s, i) => {
+      s.rect = fullRect(i);
+      Object.assign(s.ph.style, {
+        left: s.rect.x + "px", top: s.rect.y + "px", width: s.rect.w + "px", height: s.rect.h + "px",
       });
     };
-    const open = (i) => { show(i); lb.classList.add("open"); document.body.style.overflow = "hidden"; };
-    const close = () => { lb.classList.remove("open"); document.body.style.overflow = ""; };
+    const makeSlide = (i) => {
+      const el = document.createElement("div");
+      el.className = "lb-slide";
+      const ph = document.createElement("div");
+      ph.className = "lb-photo";
+      // The grid's copy is usually downloaded already, so it shows at once;
+      // the full-size photo on top covers it as soon as it arrives.
+      const t = thumbImg(i);
+      const quick = t && t.complete && t.naturalWidth ? t.currentSrc || t.src : small(photos[i]);
+      [quick, photos[i]].forEach((src, k) => {
+        const im = new Image();
+        im.alt = k ? (t && t.alt) || "" : "";
+        im.draggable = false;
+        im.decoding = "async";
+        im.src = src;
+        ph.append(im);
+      });
+      el.append(ph);
+      slidesEl.append(el);
+      const s = { el, ph, rect: null };
+      place(s, i);
+      return s;
+    };
+    const fetched = {};
+    const prefetch = (i) => {
+      if (i < 0 || i >= N || fetched[i]) return;
+      fetched[i] = [small(photos[i]), photos[i]].map((src) => Object.assign(new Image(), { src }));
+    };
+
+    let current = 0;  // the photo on show
+    let act = 0;      // the photo that travels between the grid and full size
+    let isOpen = false, closing = false, landed = false, gesture = null;
+    let T = null, Ffrom = null; // that photo's rectangle in the grid, and at full size
+    const P = makeSpring(0, 1e-4);   // 0 = on its thumbnail, 1 = full size
+    const OFF = makeSpring(0, 0.05); // the strip's sideways offset, px
+    const OX = makeSpring(0, 0.05), OY = makeSpring(0, 0.05), SC = makeSpring(1, 1e-4); // a drag's move and shrink
+    const BG = makeSpring(1, 1e-4);  // how solid the background is while dragging down
+    const springs = [P, OFF, OX, OY, SC, BG];
+    const fade = { x: 1, target: 1 }; // reduced motion: the whole lightbox cross-fades
+    let ghosts = [];                  // reduced motion: old photos fading out over the new one
+    let hidden = null;                // the thumbnail whose photo is out of the grid
+
+    const hideThumb = (i) => {
+      const b = thumbBtn(i);
+      if (hidden && hidden !== b) hidden.style.visibility = "";
+      if (b) b.style.visibility = "hidden";
+      hidden = b;
+    };
+    const showThumb = () => {
+      if (hidden) hidden.style.visibility = "";
+      hidden = null;
+    };
+
+    // The travelling photo's rectangle: between grid and full size, plus any drag.
+    const drawn = () => {
+      const R = mixRect(T, Ffrom, P.x);
+      const w = R.w * SC.x, h = R.h * SC.x;
+      return { x: R.x + R.w / 2 + OX.x - w / 2, y: R.y + R.h / 2 + OY.x - h / 2, w, h };
+    };
+    const atRest = (s) => P.x === 1 && !OX.x && !OY.x && SC.x === 1 && Ffrom === s.rect;
+
+    const ensureSlides = () => {
+      const lo = Math.max(0, Math.min(current - 1, current + Math.floor((-OFF.x - W) / S)));
+      const hi = Math.min(N - 1, Math.max(current + 1, current + Math.ceil((-OFF.x + W) / S)));
+      slides.forEach((s, j) => {
+        if ((j < lo || j > hi) && j !== act) { s.el.remove(); slides.delete(j); }
+      });
+      for (let j = lo; j <= hi; j++) if (!slides.has(j)) slides.set(j, makeSlide(j));
+      if (!slides.has(act)) slides.set(act, makeSlide(act));
+    };
+
+    // Transforms go straight onto the page every frame.
+    function render() {
+      ensureSlides();
+      const rm = still();
+      slides.forEach((s, j) => {
+        const dx = (j - current) * S + (rm ? 0 : OFF.x);
+        s.el.style.transform = dx ? `translate3d(${dx}px,0,0)` : "";
+        let t = "";
+        if (j === act && !rm && !atRest(s)) {
+          const D = drawn(), F = s.rect;
+          t = `translate3d(${D.x - F.x}px,${D.y - F.y}px,0) scale(${D.w / F.w},${D.h / F.h})`;
+        }
+        s.ph.style.transform = t;
+      });
+      const o = rm ? 1 : Math.min(1, Math.max(0, P.x * BG.x));
+      bg.style.opacity = o;
+      controls.style.opacity = o;
+      lb.style.opacity = rm ? fade.x : "";
+      ghosts.forEach((g) => { g.el.style.opacity = g.x; });
+    }
+
+    // One animation loop for everything; it stops when nothing is moving.
+    let raf = 0, last = 0, acc = 0;
+    const kick = () => {
+      if (raf) return;
+      last = performance.now();
+      acc = 0;
+      raf = requestAnimationFrame(frame);
+    };
+    function frame() {
+      raf = 0;
+      const now = performance.now();
+      acc += Math.min(Math.max(now - last, 0) / 1000, 1 / 30);
+      last = now;
+      for (; acc >= STEP; acc -= STEP) {
+        if (!gesture) springs.forEach((s) => stepSpring(s, STEP));
+        const d = STEP / 0.25;
+        fade.x = fade.x < fade.target ? Math.min(fade.target, fade.x + d) : Math.max(fade.target, fade.x - d);
+        ghosts.forEach((g) => { g.x = Math.max(0, g.x - d); });
+      }
+      ghosts = ghosts.filter((g) => g.x > 0 || (g.el.remove(), false));
+      let resting = springs.map(settle).every(Boolean) && fade.x === fade.target && !ghosts.length;
+      render();
+      if (closing && resting) {
+        if (landed) return finishClose();
+        landed = true; // show it exactly on its thumbnail for a frame, then hand over
+        resting = false;
+      }
+      if (!resting) raf = requestAnimationFrame(frame);
+    }
+
+    const update = () => {
+      counter.textContent = `${current + 1} / ${N}`;
+      prevBtn.setAttribute("aria-disabled", current === 0);
+      nextBtn.setAttribute("aria-disabled", current === N - 1);
+      [1, -1, 2, -2].forEach((d) => prefetch(current + d));
+    };
+
+    // While the background is solid, scroll the page behind so the photo on
+    // show is in view in the grid, ready for it to shrink back into.
+    const reveal = (i) => {
+      const b = thumbBtn(i);
+      const solid = still() ? fade.x === 1 : P.x === 1 && BG.x === 1;
+      if (!b || !solid) return;
+      const r = b.getBoundingClientRect();
+      const header = document.querySelector(".site-header");
+      const top = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+      if (r.top >= top && r.bottom <= window.innerHeight) return;
+      const room = window.innerHeight - top;
+      window.scrollTo({ top: window.scrollY + r.top - top - Math.max(0, (room - r.height) / 2), behavior: "instant" });
+    };
+
+    function open(i) {
+      if (isOpen) return;
+      isOpen = true;
+      closing = landed = false;
+      current = act = i;
+      springs.forEach((s) => put(s, s === SC || s === BG ? 1 : 0));
+      const bar = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = "hidden";
+      if (bar > 0) document.body.style.paddingRight = bar + "px";
+      lb.classList.add("open");
+      measure();
+      ensureSlides();
+      const s = slides.get(i);
+      Ffrom = s.rect;
+      T = thumbRect(i, s.rect);
+      if (still()) {
+        put(P, 1);
+        fade.x = 0;
+        fade.target = 1;
+      } else {
+        fade.x = fade.target = 1;
+        P.target = 1;
+        hideThumb(i);
+      }
+      update();
+      render();
+      kick();
+      closeBtn.focus({ preventScroll: true });
+    }
+
+    function close() {
+      if (!isOpen || closing) return;
+      closing = true;
+      landed = false;
+      if (still()) { fade.target = 0; kick(); return; }
+      reveal(current);
+      ensureSlides();
+      let D;
+      if (act !== current) {
+        D = slides.get(current).rect;
+        act = current;
+        hideThumb(current);
+      } else D = drawn();
+      T = thumbRect(current, slides.get(current).rect);
+      // Restart the path from wherever the photo is drawn now, so nothing jumps.
+      const p = Math.max(P.x, 0.05);
+      P.x = p;
+      Ffrom = {
+        x: T.x + (D.x - T.x) / p, y: T.y + (D.y - T.y) / p,
+        w: T.w + (D.w - T.w) / p, h: T.h + (D.h - T.h) / p,
+      };
+      put(OX, 0);
+      put(OY, 0);
+      put(SC, 1);
+      P.target = 0;
+      render();
+      kick();
+    }
+
+    function finishClose() {
+      isOpen = closing = landed = false;
+      lb.classList.remove("open");
+      lb.style.opacity = "";
+      slides.forEach((s) => s.el.remove());
+      slides.clear();
+      ghosts.forEach((g) => g.el.remove());
+      ghosts = [];
+      showThumb();
+      document.body.style.overflow = document.body.style.paddingRight = "";
+      const b = thumbBtn(current);
+      if (b) b.focus({ preventScroll: true });
+    }
+
+    function go(j) {
+      if (!isOpen || closing) return;
+      if (j < 0 || j >= N) { // at either end: a small nudge that comes back
+        if (!still()) { OFF.target = 0; OFF.v += (j < 0 ? 1 : -1) * 1200; kick(); }
+        return;
+      }
+      if (j !== current) {
+        if (still()) {
+          const old = slides.get(current);
+          if (old) {
+            const el = old.el.cloneNode(true);
+            el.style.transform = "";
+            ghostsEl.append(el);
+            ghosts.push({ el, x: 1 });
+          }
+        } else OFF.x += (j - current) * S;
+        current = j;
+        update();
+        reveal(j);
+        // Once the photo that opened is settled, the new one takes over its role.
+        if (!still() && P.target === 1 && slides.has(act) && atRest(slides.get(act))) {
+          ensureSlides();
+          act = j;
+          Ffrom = slides.get(j).rect;
+          T = thumbRect(j, Ffrom);
+          hideThumb(j);
+        }
+      }
+      OFF.target = 0;
+      render();
+      kick();
+    }
+
+    // Express the photo as "between grid and full size, plus a drag", so a
+    // finger can pick it up from exactly where it's drawn.
+    const normalize = () => {
+      const s = slides.get(current);
+      if (!s || (act === current && Ffrom === s.rect)) return;
+      let D;
+      if (act !== current) {
+        D = s.rect;
+        act = current;
+        hideThumb(current);
+        T = thumbRect(current, s.rect);
+      } else D = drawn();
+      Ffrom = s.rect;
+      const R = mixRect(T, Ffrom, P.x);
+      put(SC, D.w / R.w);
+      put(OX, D.x + D.w / 2 - (R.x + R.w / 2));
+      put(OY, D.y + D.h / 2 - (R.y + R.h / 2));
+    };
+
+    // Rubber band past the first and last photo.
+    const stretch = (raw) => current === 0 && raw > 0 ? rubber(raw, W)
+      : current === N - 1 && raw < 0 ? -rubber(-raw, W) : raw;
+    const unstretch = (off) => current === 0 && off > 0 ? unrubber(off, W)
+      : current === N - 1 && off < 0 ? -unrubber(-off, W) : off;
+
+    // The finger's speed over the last 100 ms (zero if it has paused), px/ms.
+    const velocity = (g) => {
+      const s = g.samples, end = s[s.length - 1];
+      if (performance.now() - end.t > 80) return { vx: 0, vy: 0 };
+      const start = s.find((q) => end.t - q.t <= 100);
+      const dt = end.t - start.t;
+      return dt > 0 ? { vx: (end.x - start.x) / dt, vy: (end.y - start.y) / dt } : { vx: 0, vy: 0 };
+    };
+
+    lb.addEventListener("pointerdown", (e) => {
+      if (!isOpen || gesture || e.button > 0 || e.target.closest(".lb-btn")) return;
+      if (still() && closing) return;
+      e.preventDefault();
+      try { lb.setPointerCapture(e.pointerId); } catch (err) { /* not a real pointer */ }
+      const saved = springs.map((s) => s.target);
+      const wasClosing = closing;
+      let c0 = null;
+      if (!still()) {
+        springs.forEach(freeze); // hold everything exactly where it's drawn
+        closing = false;
+        normalize();
+        const D = drawn();
+        c0 = { x: D.x + D.w / 2, y: D.y + D.h / 2 };
+      }
+      gesture = {
+        id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, axis: null,
+        onPhoto: !!e.target.closest(".lb-photo"), saved, wasClosing, c0,
+        raw0: unstretch(OFF.x), sc0: SC.x, bg0: BG.x,
+        samples: [{ t: performance.now(), x: e.clientX, y: e.clientY }],
+      };
+      render();
+    });
+
+    lb.addEventListener("pointermove", (e) => {
+      const g = gesture;
+      if (!g || e.pointerId !== g.id) return;
+      g.x = e.clientX;
+      g.y = e.clientY;
+      const now = performance.now();
+      g.samples.push({ t: now, x: g.x, y: g.y });
+      while (g.samples.length > 2 && now - g.samples[0].t > 150) g.samples.shift();
+      const dx = g.x - g.x0, dy = g.y - g.y0;
+      if (!g.axis) {
+        if (Math.hypot(dx, dy) < 6) return;
+        g.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      }
+      if (still()) return; // decided when the finger lifts
+      if (g.axis === "x") {
+        put(OFF, stretch(g.raw0 + dx)); // the strip follows the finger 1:1
+      } else {
+        const down = Math.max(0, dy);
+        const shrink = 1 - 0.35 * Math.min(1, down / H);
+        const lift = dy >= 0 ? dy : -rubber(-dy, H);
+        // The photo follows the finger and shrinks around the point you grabbed.
+        const R = mixRect(T, Ffrom, P.x);
+        const cx = g.x0 + (g.c0.x - g.x0) * shrink;
+        const cy = g.y0 + lift + (g.c0.y - g.y0) * shrink;
+        put(SC, g.sc0 * shrink);
+        put(OX, cx - (R.x + R.w / 2));
+        put(OY, cy - (R.y + R.h / 2));
+        put(BG, g.bg0 * (1 - 0.85 * Math.min(1, down / (H * 0.5))));
+      }
+      render();
+    });
+
+    const release = (e) => {
+      const g = gesture;
+      if (!g || e.pointerId !== g.id) return;
+      gesture = null;
+      springs.forEach((s, k) => { s.target = g.saved[k]; });
+      if (!g.axis || e.type === "pointercancel") {
+        // A tap carries on with whatever was happening; a tap off the photo closes.
+        if (g.wasClosing) closing = true;
+        if (e.type === "pointerup" && !g.onPhoto) close();
+        kick();
+        return;
+      }
+      const { vx, vy } = velocity(g);
+      if (g.axis === "x") {
+        // Where a flick would coast to; go to the nearest photo, at most one away.
+        const pos = still() ? -(g.x - g.x0) : -OFF.x;
+        const aim = pos - vx * (0.998 / (1 - 0.998));
+        const d = Math.max(-1, Math.min(1, Math.round(aim / S)));
+        if (!still()) OFF.v = vx * 1000;
+        go(Math.max(0, Math.min(N - 1, current + d)));
+        if (g.wasClosing) closing = true;
+        kick();
+      } else if (vy > 0.3 || g.y - g.y0 > 0.15 * H) {
+        close();
+        if (!still()) {
+          const span = Ffrom.y + Ffrom.h / 2 - (T.y + T.h / 2);
+          if (Math.abs(span) > 1) P.v = Math.max(-8, Math.min(0, (vy * 1000) / span));
+        }
+      } else {
+        // Not far or fast enough: spring back to full size.
+        P.target = SC.target = BG.target = 1;
+        OX.target = OY.target = OFF.target = 0;
+        if (!still()) OY.v = vy * 1000;
+        kick();
+      }
+    };
+    lb.addEventListener("pointerup", release);
+    lb.addEventListener("pointercancel", release);
 
     wall.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-i]");
-      if (btn) open(+btn.dataset.i);
+      const b = e.target.closest("button[data-i]");
+      if (b) open(+b.dataset.i);
     });
-    lb.querySelector(".lb-close").onclick = close;
-    lb.querySelector(".lb-prev").onclick = () => show(current - 1);
-    lb.querySelector(".lb-next").onclick = () => show(current + 1);
-    lb.addEventListener("click", (e) => { if (e.target === lb) close(); });
+    closeBtn.addEventListener("click", close);
+    prevBtn.addEventListener("click", () => go(current - 1));
+    nextBtn.addEventListener("click", () => go(current + 1));
     document.addEventListener("keydown", (e) => {
-      if (!lb.classList.contains("open")) return;
+      if (!isOpen || closing) return;
       if (e.key === "Escape") close();
-      if (e.key === "ArrowLeft") show(current - 1);
-      if (e.key === "ArrowRight") show(current + 1);
+      else if (e.key === "ArrowLeft") go(current - 1);
+      else if (e.key === "ArrowRight") go(current + 1);
+      else if (e.key === "Tab") { // keep keyboard focus inside the lightbox
+        const list = [closeBtn, prevBtn, nextBtn];
+        const k = list.indexOf(document.activeElement);
+        list[(k + (e.shiftKey ? -1 : 1) + list.length) % list.length].focus();
+      } else return;
+      e.preventDefault();
     });
-    let startX = null;
-    lb.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; }, { passive: true });
-    lb.addEventListener("touchend", (e) => {
-      if (startX === null) return;
-      const dx = e.changedTouches[0].clientX - startX;
-      if (Math.abs(dx) > 50) show(current + (dx < 0 ? 1 : -1));
-      startX = null;
+    window.addEventListener("resize", () => {
+      if (!isOpen) return;
+      measure();
+      slides.forEach((s, j) => {
+        const was = s.rect === Ffrom;
+        place(s, j);
+        if (was) Ffrom = s.rect;
+      });
+      render();
     });
   }
 

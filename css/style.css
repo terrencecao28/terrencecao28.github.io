@@ -328,54 +328,74 @@ a { color: inherit; text-decoration: none; }
 }
 .gallery-nav a:hover { color: var(--text); }
 
-/* ---------- Lightbox ---------- */
+/* ---------- Lightbox ----------
+   The script moves the photo and fades the background and controls. */
 .lightbox {
   position: fixed;
   inset: 0;
   z-index: 100;
+  overflow: hidden;
+  visibility: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.lightbox.open { visibility: visible; }
+.lb-bg { position: absolute; inset: 0; background: var(--bg); opacity: 0; }
+.lb-slides, .lb-ghosts, .lb-slide { position: absolute; inset: 0; pointer-events: none; }
+.lb-photo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  pointer-events: auto;
+}
+.lb-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
+.lb-controls { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.lb-btn {
+  position: absolute;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(5,5,5,.97);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .3s;
-}
-.lightbox.open { opacity: 1; pointer-events: auto; }
-.lightbox img {
-  max-width: calc(100vw - 140px);
-  max-height: calc(100vh - 120px);
-  object-fit: contain;
-  user-select: none;
-}
-.lb-btn {
-  position: absolute;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
   background: none;
   border: 0;
   color: var(--text);
   font-size: 2rem;
   line-height: 1;
-  padding: 16px;
   cursor: pointer;
   opacity: .6;
+  pointer-events: auto;
   transition: opacity .2s;
 }
-.lb-btn:hover { opacity: 1; }
-.lb-close { top: 12px; right: 16px; }
-.lb-prev { left: 12px; top: 50%; transform: translateY(-50%); }
-.lb-next { right: 12px; top: 50%; transform: translateY(-50%); }
+.lb-btn:hover, .lb-btn:focus-visible { opacity: 1; }
+.lb-btn[aria-disabled="true"] { opacity: .2; cursor: default; }
+/* The controls sit in the 3.5rem bands above and below the photo. */
+.lb-close { top: .25rem; right: .5rem; }
+.lb-prev { bottom: .25rem; left: .5rem; }
+.lb-next { bottom: .25rem; right: .5rem; }
 .lb-counter {
   position: absolute;
-  bottom: 20px;
+  bottom: 0;
   left: 50%;
   transform: translateX(-50%);
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
   font-size: .8rem;
   letter-spacing: .15em;
   color: var(--muted);
-}
-@media (max-width: 700px) {
-  .lightbox img { max-width: 100vw; max-height: calc(100vh - 140px); }
-  .lb-prev, .lb-next { top: auto; bottom: 4px; transform: none; }
 }
 
 /* ---------- About ---------- */

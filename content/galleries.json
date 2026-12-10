@@ -157,6 +157,39 @@
         "images/gallery/street/siena40-copy.jpg",
         "images/gallery/street/siena45-copy.jpg"
       ]
+    },
+    {
+      "title": "Action",
+      "description": "Sports, speed and movement.",
+      "cover": "images/gallery/action/firstphotoaction.jpg",
+      "photos": [
+        "images/gallery/action/firstphotoaction.jpg",
+        "images/gallery/action/06a4969-copy.jpg",
+        "images/gallery/action/06a5196-copy.jpg",
+        "images/gallery/action/06a5228-copy.jpg",
+        "images/gallery/action/football-2-copy-2.jpg",
+        "images/gallery/action/football-3-copy-2.jpg",
+        "images/gallery/action/football-8-copy-2.jpg",
+        "images/gallery/action/football-14-copy-2.jpg",
+        "images/gallery/action/football-15-copy-2.jpg",
+        "images/gallery/action/jv6-copy-2.jpg"
+      ],
+      "coverPosition": "bottom"
+    },
+    {
+      "title": "Film",
+      "description": "Photographs shot on film.",
+      "cover": "",
+      "photos": [
+        "images/gallery/film/img-2209.jpg",
+        "images/gallery/film/img-2409.jpg",
+        "images/gallery/film/img-2410.jpg",
+        "images/gallery/film/img-2412.jpg",
+        "images/gallery/film/img-2413.jpg",
+        "images/gallery/film/screenshot-2026-12-09-at-7-58-22-am.jpg",
+        "images/gallery/film/screenshot-2026-12-09-at-7-59-05-am.jpg",
+        "images/gallery/film/screenshot-2026-12-09-at-7-59-39-am.jpg"
+      ]
     }
   ],
   "sizes": {
@@ -344,6 +377,46 @@
       2400,
       1600
     ],
+    "images/gallery/action/06a4969-copy.jpg": [
+      1427,
+      2400
+    ],
+    "images/gallery/action/06a5196-copy.jpg": [
+      2400,
+      1966
+    ],
+    "images/gallery/action/06a5228-copy.jpg": [
+      2400,
+      1696
+    ],
+    "images/gallery/action/firstphotoaction.jpg": [
+      1613,
+      2400
+    ],
+    "images/gallery/action/football-14-copy-2.jpg": [
+      1600,
+      2400
+    ],
+    "images/gallery/action/football-15-copy-2.jpg": [
+      2400,
+      1331
+    ],
+    "images/gallery/action/football-2-copy-2.jpg": [
+      1810,
+      2400
+    ],
+    "images/gallery/action/football-3-copy-2.jpg": [
+      1600,
+      2400
+    ],
+    "images/gallery/action/football-8-copy-2.jpg": [
+      2400,
+      1880
+    ],
+    "images/gallery/action/jv6-copy-2.jpg": [
+      1600,
+      2400
+    ],
     "images/gallery/antarctic/antarctica15-copy.jpg": [
       2400,
       1600
@@ -403,6 +476,38 @@
     "images/gallery/antarctic/seal11-copy.jpg": [
       2400,
       1313
+    ],
+    "images/gallery/film/img-2209.jpg": [
+      2400,
+      1591
+    ],
+    "images/gallery/film/img-2409.jpg": [
+      2400,
+      1591
+    ],
+    "images/gallery/film/img-2410.jpg": [
+      2400,
+      1591
+    ],
+    "images/gallery/film/img-2412.jpg": [
+      2400,
+      1591
+    ],
+    "images/gallery/film/img-2413.jpg": [
+      2400,
+      1813
+    ],
+    "images/gallery/film/screenshot-2026-12-09-at-7-58-22-am.jpg": [
+      2400,
+      1583
+    ],
+    "images/gallery/film/screenshot-2026-12-09-at-7-59-05-am.jpg": [
+      2400,
+      1590
+    ],
+    "images/gallery/film/screenshot-2026-12-09-at-7-59-39-am.jpg": [
+      2400,
+      1622
     ],
     "images/gallery/golden/55b73f46-5396-44c8-a9a7-c1cd087b49cfalisa-copy.jpg": [
       1689,

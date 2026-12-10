@@ -93,6 +93,10 @@ content:
             label: Cover photo
             type: image
             description: The photo on this gallery's tile. Leave empty to use the first photo.
+          - name: coverPosition
+            label: Cover position
+            type: string
+            description: Which part of the cover photo shows on the tile when it's cropped. top, center, bottom, or a percentage down the photo such as 80%. Leave empty for the middle.
           - name: photos
             label: Photos
             type: image

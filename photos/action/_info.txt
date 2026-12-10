@@ -1,0 +1,4 @@
+# Gallery settings (all optional). Lines starting with # are ignored.
+title: Action
+description: Sports, speed and movement.
+cover position: bottom

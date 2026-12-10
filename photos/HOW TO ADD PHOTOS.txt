@@ -7,7 +7,8 @@ Or do it by hand:
 
 Drop photos into a folder here and they show up in that gallery:
 
-  industrial, golden, antarctic, stills, shapes, landscape, people, street
+  industrial, golden, antarctic, stills, shapes, landscape, people, street,
+      action, film
       -> the gallery with that name
   _home
       -> the 6 photos on the home page (only the first 6 are used)

@@ -106,7 +106,8 @@ when you're done.
 ## Adding photos from your computer (the easy way)
 
 The `photos/` folder has one folder per gallery (`industrial`, `golden`,
-`antarctic`, `stills`, `shapes`, `landscape`, `people`, `street`) plus
+`antarctic`, `stills`, `shapes`, `landscape`, `people`, `street`,
+`action`, `film`) plus
 `_home` for the 6 home page photos.
 
 - **Drop photos into a folder** and they appear in that gallery. The first
