@@ -614,3 +614,7 @@ a.award-title:hover { text-decoration-color: currentColor; }
 .tile.tile-wide.revealed { background: #fff; }
 .tile.tile-wide .tile-overlay { background: none; opacity: 1 !important; }
 .tile.tile-wide .tile-title { color: #111; }
+
+/* While a photo shrinks back into the gallery, the viewer sits behind the
+   top bar so the photo never covers it. */
+.lightbox.closing { z-index: 40; }

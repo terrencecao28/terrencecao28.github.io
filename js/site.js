@@ -621,7 +621,7 @@
       acc += Math.min(Math.max(now - last, 0) / 1000, 1 / 30);
       last = now;
       for (; acc >= STEP; acc -= STEP) {
-        if (!gesture) springs.forEach((s) => stepSpring(s, STEP));
+        if (!gesture) springs.forEach((s) => stepSpring(s, STEP, closing ? 0.28 : 0.4));
         const d = STEP / 0.25;
         fade.x = fade.x < fade.target ? Math.min(fade.target, fade.x + d) : Math.max(fade.target, fade.x - d);
         ghosts.forEach((g) => { g.x = Math.max(0, g.x - d); });
@@ -661,6 +661,7 @@
       if (isOpen) return;
       isOpen = true;
       closing = landed = false;
+      lb.classList.remove("closing");
       current = act = i;
       springs.forEach((s) => put(s, s === SC || s === BG ? 1 : 0));
       const bar = window.innerWidth - document.documentElement.clientWidth;
@@ -687,21 +688,41 @@
       closeBtn.focus({ preventScroll: true });
     }
 
-    // Closing is instant: the photo disappears at once and the gallery is
-    // back exactly as it was, scrolled to the photo that was on show.
+    // Closing shrinks the photo back into its spot in the grid. The viewer
+    // drops behind the top bar while it does, so the photo never covers it.
     function close() {
-      if (!isOpen) return;
-      if (raf) { cancelAnimationFrame(raf); raf = 0; }
-      gesture = null;
+      if (!isOpen || closing) return;
+      closing = true;
+      landed = false;
+      lb.classList.add("closing");
+      if (still()) { fade.target = 0; kick(); return; }
       reveal(current);
-      springs.forEach((s) => put(s, s === SC || s === BG ? 1 : 0));
-      fade.x = fade.target = 1;
-      finishClose();
+      ensureSlides();
+      let D;
+      if (act !== current) {
+        D = slides.get(current).rect;
+        act = current;
+        hideThumb(current);
+      } else D = drawn();
+      T = thumbRect(current, slides.get(current).rect);
+      // Restart the path from wherever the photo is drawn now, so nothing jumps.
+      const p = Math.max(P.x, 0.05);
+      P.x = p;
+      Ffrom = {
+        x: T.x + (D.x - T.x) / p, y: T.y + (D.y - T.y) / p,
+        w: T.w + (D.w - T.w) / p, h: T.h + (D.h - T.h) / p,
+      };
+      put(OX, 0);
+      put(OY, 0);
+      put(SC, 1);
+      P.target = 0;
+      render();
+      kick();
     }
 
     function finishClose() {
       isOpen = closing = landed = false;
-      lb.classList.remove("open");
+      lb.classList.remove("open", "closing");
       lb.style.opacity = "";
       slides.forEach((s) => s.el.remove());
       slides.clear();
