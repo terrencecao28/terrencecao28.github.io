@@ -605,7 +605,7 @@ a.award-title:hover { text-decoration-color: currentColor; }
   flex-basis: 100%;
   aspect-ratio: auto;
   height: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * 5 / 6);
-  background: #d9d9d9;
+  background: #b0b0b0;
   transition: background-color .4s ease;
 }
 /* Light grey until hovered (or tapped/centred on a phone), then white. */
