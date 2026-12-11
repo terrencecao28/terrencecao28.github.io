@@ -229,10 +229,10 @@
       const soon = !g.photos.length;
       return `
       <a class="tile${soon ? " tile-soon" : ""}${g.wide ? " tile-wide" : ""}" href="gallery.html?g=${encodeURIComponent(g.slug)}" style="animation-delay:${i * 120}ms">
-        ${cover ? `<img src="${esc(small(cover))}" alt="${esc(`${g.title} photography by Terrence Cao`)}" loading="${i < 4 ? "eager" : "lazy"}"${coverStyle(g.coverPosition)}>` : ""}
+        ${cover && !g.wide ? `<img src="${esc(small(cover))}" alt="${esc(`${g.title} photography by Terrence Cao`)}" loading="${i < 4 ? "eager" : "lazy"}"${coverStyle(g.coverPosition)}>` : ""}
         <div class="tile-overlay">
           <h2 class="tile-title">${esc(g.title)}</h2>
-          ${g.wide && soon ? "" : `<span class="tile-count">${soon ? "Coming soon" : `${g.photos.length} photograph${g.photos.length === 1 ? "" : "s"}`}</span>`}
+          ${g.wide ? "" : `<span class="tile-count">${soon ? "Coming soon" : `${g.photos.length} photograph${g.photos.length === 1 ? "" : "s"}`}</span>`}
         </div>
       </a>`;
     }).join("");
