@@ -605,7 +605,12 @@ a.award-title:hover { text-decoration-color: currentColor; }
   flex-basis: 100%;
   aspect-ratio: auto;
   height: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * 5 / 6);
-  background: #fff;
+  background: #d9d9d9;
+  transition: background-color .4s ease;
 }
+/* Light grey until hovered (or tapped/centred on a phone), then white. */
+.tile.tile-wide:hover,
+.tile.tile-wide:focus-visible,
+.tile.tile-wide.revealed { background: #fff; }
 .tile.tile-wide .tile-overlay { background: none; opacity: 1 !important; }
 .tile.tile-wide .tile-title { color: #111; }
