@@ -2,7 +2,7 @@
   "photo": "images/contact-photo.jpg",
   "headline": "Let's work together.",
   "intro": "For prints, gallery shows, collaborations, or modeling, send a message and I'll get back to you as soon as possible.",
-  "showEmail": true,
+  "showEmail": false,
   "interests": [
     "General inquiry",
     "Prints",
