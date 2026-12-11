@@ -3,8 +3,25 @@
     {
       "title": "Selected Works",
       "description": "",
-      "cover": "",
-      "photos": [],
+      "cover": "images/gallery/selected-works/firstphotolandscape-copy.jpg",
+      "photos": [
+        "images/gallery/selected-works/firstphotolandscape-copy.jpg",
+        "images/gallery/selected-works/antarctica10-copy-4.jpg",
+        "images/gallery/selected-works/antarctica15-copy-3.jpg",
+        "images/gallery/selected-works/antarctica16-copy-3.jpg",
+        "images/gallery/selected-works/cao-a-environmental-portrait-1-copy-3.jpg",
+        "images/gallery/selected-works/cao-b-nature-2-copy-3.jpg",
+        "images/gallery/selected-works/corridor-to-gold-copy-2.jpg",
+        "images/gallery/selected-works/firstphotostreet-copy.jpg",
+        "images/gallery/selected-works/hungary1-copy.jpg",
+        "images/gallery/selected-works/img-5928-copy.jpg",
+        "images/gallery/selected-works/industrial-collapse-copy-3.jpg",
+        "images/gallery/selected-works/pirate-lady-copy-3.jpg",
+        "images/gallery/selected-works/seal11-copy-4.jpg",
+        "images/gallery/selected-works/siena21-copy-2.jpg",
+        "images/gallery/selected-works/siena44-copy-2.jpg",
+        "images/gallery/selected-works/toparchitecture2-copy-2.jpg"
+      ],
       "comingSoon": true,
       "wide": true
     },
@@ -752,6 +769,70 @@
     "images/gallery/people/zakiyah25-copy.jpg": [
       2400,
       1800
+    ],
+    "images/gallery/selected-works/antarctica10-copy-4.jpg": [
+      2400,
+      1484
+    ],
+    "images/gallery/selected-works/antarctica15-copy-3.jpg": [
+      2400,
+      1600
+    ],
+    "images/gallery/selected-works/antarctica16-copy-3.jpg": [
+      2400,
+      1600
+    ],
+    "images/gallery/selected-works/cao-a-environmental-portrait-1-copy-3.jpg": [
+      1600,
+      2400
+    ],
+    "images/gallery/selected-works/cao-b-nature-2-copy-3.jpg": [
+      2400,
+      1600
+    ],
+    "images/gallery/selected-works/corridor-to-gold-copy-2.jpg": [
+      1561,
+      2400
+    ],
+    "images/gallery/selected-works/firstphotolandscape-copy.jpg": [
+      2400,
+      1767
+    ],
+    "images/gallery/selected-works/firstphotostreet-copy.jpg": [
+      2400,
+      1600
+    ],
+    "images/gallery/selected-works/hungary1-copy.jpg": [
+      2400,
+      1800
+    ],
+    "images/gallery/selected-works/img-5928-copy.jpg": [
+      2400,
+      1350
+    ],
+    "images/gallery/selected-works/industrial-collapse-copy-3.jpg": [
+      2400,
+      1347
+    ],
+    "images/gallery/selected-works/pirate-lady-copy-3.jpg": [
+      1600,
+      2400
+    ],
+    "images/gallery/selected-works/seal11-copy-4.jpg": [
+      2400,
+      1313
+    ],
+    "images/gallery/selected-works/siena21-copy-2.jpg": [
+      1800,
+      2400
+    ],
+    "images/gallery/selected-works/siena44-copy-2.jpg": [
+      2400,
+      1793
+    ],
+    "images/gallery/selected-works/toparchitecture2-copy-2.jpg": [
+      1919,
+      2400
     ],
     "images/gallery/shapes/archi2-copy.jpg": [
       2400,
