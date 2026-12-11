@@ -639,17 +639,16 @@
 
     const update = () => {
       counter.textContent = `${current + 1} / ${N}`;
-      prevBtn.setAttribute("aria-disabled", current === 0);
-      nextBtn.setAttribute("aria-disabled", current === N - 1);
-      [1, -1, 2, -2].forEach((d) => prefetch(current + d));
+      prevBtn.setAttribute("aria-disabled", N < 2);
+      nextBtn.setAttribute("aria-disabled", N < 2);
+      [1, -1, 2, -2].forEach((d) => prefetch((current + d + N) % N));
     };
 
-    // While the background is solid, scroll the page behind so the photo on
-    // show is in view in the grid, ready for it to shrink back into.
+    // Scroll the page behind so the photo on show is in view in the grid,
+    // so closing lands you right where you left off.
     const reveal = (i) => {
       const b = thumbBtn(i);
-      const solid = still() ? fade.x === 1 : P.x === 1 && BG.x === 1;
-      if (!b || !solid) return;
+      if (!b) return;
       const r = b.getBoundingClientRect();
       const header = document.querySelector(".site-header");
       const top = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
@@ -688,33 +687,16 @@
       closeBtn.focus({ preventScroll: true });
     }
 
+    // Closing is instant: the photo disappears at once and the gallery is
+    // back exactly as it was, scrolled to the photo that was on show.
     function close() {
-      if (!isOpen || closing) return;
-      closing = true;
-      landed = false;
-      if (still()) { fade.target = 0; kick(); return; }
+      if (!isOpen) return;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      gesture = null;
       reveal(current);
-      ensureSlides();
-      let D;
-      if (act !== current) {
-        D = slides.get(current).rect;
-        act = current;
-        hideThumb(current);
-      } else D = drawn();
-      T = thumbRect(current, slides.get(current).rect);
-      // Restart the path from wherever the photo is drawn now, so nothing jumps.
-      const p = Math.max(P.x, 0.05);
-      P.x = p;
-      Ffrom = {
-        x: T.x + (D.x - T.x) / p, y: T.y + (D.y - T.y) / p,
-        w: T.w + (D.w - T.w) / p, h: T.h + (D.h - T.h) / p,
-      };
-      put(OX, 0);
-      put(OY, 0);
-      put(SC, 1);
-      P.target = 0;
-      render();
-      kick();
+      springs.forEach((s) => put(s, s === SC || s === BG ? 1 : 0));
+      fade.x = fade.target = 1;
+      finishClose();
     }
 
     function finishClose() {
@@ -733,9 +715,11 @@
 
     function go(j) {
       if (!isOpen || closing) return;
-      if (j < 0 || j >= N) { // at either end: a small nudge that comes back
-        if (!still()) { OFF.target = 0; OFF.v += (j < 0 ? 1 : -1) * 1200; kick(); }
-        return;
+      // Past the last photo comes the first again, and before the first, the last.
+      let step = j - current;
+      if (j < 0 || j >= N) {
+        step = j < 0 ? -1 : 1;
+        j = (j % N + N) % N;
       }
       if (j !== current) {
         if (still()) {
@@ -746,7 +730,7 @@
             ghostsEl.append(el);
             ghosts.push({ el, x: 1 });
           }
-        } else OFF.x += (j - current) * S;
+        } else OFF.x += step * S;
         current = j;
         update();
         reveal(j);
@@ -873,7 +857,7 @@
         const aim = pos - vx * (0.998 / (1 - 0.998));
         const d = Math.max(-1, Math.min(1, Math.round(aim / S)));
         if (!still()) OFF.v = vx * 1000;
-        go(Math.max(0, Math.min(N - 1, current + d)));
+        go(current + d);
         if (g.wasClosing) closing = true;
         kick();
       } else if (vy > 0.3 || g.y - g.y0 > 0.15 * H) {
