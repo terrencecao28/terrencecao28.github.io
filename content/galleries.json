@@ -53,9 +53,11 @@
         "images/gallery/golden/55b73f46-5396-44c8-a9a7-c1cd087b49cfalisa-copy.jpg",
         "images/gallery/golden/cao-a-architecture-2.jpg",
         "images/gallery/golden/cao-a-landscape-12.jpg",
+        "images/gallery/golden/chile3-copy-2.jpg",
         "images/gallery/golden/florence-bridge-copy.jpg",
         "images/gallery/golden/hungary1.jpg",
         "images/gallery/golden/img-3496.jpg",
+        "images/gallery/golden/landscape1-copy.jpg",
         "images/gallery/golden/siena44-copy.jpg"
       ]
     },
@@ -127,7 +129,6 @@
         "images/gallery/landscape/img-4169.jpg",
         "images/gallery/landscape/img-4178.jpg",
         "images/gallery/landscape/img-4181.jpg",
-        "images/gallery/landscape/landscape1-copy.jpg",
         "images/gallery/landscape/ranch1-copy.jpg",
         "images/gallery/landscape/screenshot-2026-11-17-at-8-41-47-pm.jpg",
         "images/gallery/landscape/siena3-copy.jpg",
@@ -192,7 +193,6 @@
         "images/gallery/action/06a4969-copy.jpg",
         "images/gallery/action/06a5196-copy.jpg",
         "images/gallery/action/06a5228-copy.jpg",
-        "images/gallery/action/football-2-copy-2.jpg",
         "images/gallery/action/football-3-copy-2.jpg",
         "images/gallery/action/football-8-copy-2.jpg",
         "images/gallery/action/football-14-copy-2.jpg",
@@ -454,10 +454,6 @@
       2400,
       1331
     ],
-    "images/gallery/action/football-2-copy-2.jpg": [
-      1810,
-      2400
-    ],
     "images/gallery/action/football-3-copy-2.jpg": [
       1600,
       2400
@@ -574,6 +570,10 @@
       1884,
       2400
     ],
+    "images/gallery/golden/chile3-copy-2.jpg": [
+      2400,
+      1600
+    ],
     "images/gallery/golden/firstphotogolden.jpg": [
       1561,
       2400
@@ -587,6 +587,10 @@
       1800
     ],
     "images/gallery/golden/img-3496.jpg": [
+      2400,
+      1600
+    ],
+    "images/gallery/golden/landscape1-copy.jpg": [
       2400,
       1600
     ],
@@ -659,10 +663,6 @@
       2400
     ],
     "images/gallery/landscape/img-4181.jpg": [
-      2400,
-      1600
-    ],
-    "images/gallery/landscape/landscape1-copy.jpg": [
       2400,
       1600
     ],
