@@ -190,6 +190,34 @@
         "images/gallery/film/screenshot-2026-12-09-at-7-59-05-am.jpg",
         "images/gallery/film/screenshot-2026-12-09-at-7-59-39-am.jpg"
       ]
+    },
+    {
+      "title": "Young Arts",
+      "description": "",
+      "cover": "",
+      "photos": [],
+      "comingSoon": true
+    },
+    {
+      "title": "Arctic",
+      "description": "",
+      "cover": "",
+      "photos": [],
+      "comingSoon": true
+    },
+    {
+      "title": "Safari",
+      "description": "",
+      "cover": "",
+      "photos": [],
+      "comingSoon": true
+    },
+    {
+      "title": "Land Down Under",
+      "description": "",
+      "cover": "",
+      "photos": [],
+      "comingSoon": true
     }
   ],
   "sizes": {

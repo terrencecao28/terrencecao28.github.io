@@ -224,14 +224,18 @@
   }
   function renderGalleries(GALLERIES) {
     const grid = document.getElementById("portfolio-grid");
-    grid.innerHTML = GALLERIES.map((g, i) => `
-      <a class="tile" href="gallery.html?g=${encodeURIComponent(g.slug)}" style="animation-delay:${i * 120}ms">
-        <img src="${esc(small(g.cover || g.photos[0]))}" alt="${esc(`${g.title} photography by Terrence Cao`)}" loading="${i < 4 ? "eager" : "lazy"}"${coverStyle(g.coverPosition)}>
+    grid.innerHTML = GALLERIES.map((g, i) => {
+      const cover = g.cover || g.photos[0];
+      const soon = !g.photos.length;
+      return `
+      <a class="tile${soon ? " tile-soon" : ""}" href="gallery.html?g=${encodeURIComponent(g.slug)}" style="animation-delay:${i * 120}ms">
+        ${cover ? `<img src="${esc(small(cover))}" alt="${esc(`${g.title} photography by Terrence Cao`)}" loading="${i < 4 ? "eager" : "lazy"}"${coverStyle(g.coverPosition)}>` : ""}
         <div class="tile-overlay">
           <h2 class="tile-title">${esc(g.title)}</h2>
-          <span class="tile-count">${g.photos.length} photograph${g.photos.length === 1 ? "" : "s"}</span>
+          <span class="tile-count">${soon ? "Coming soon" : `${g.photos.length} photograph${g.photos.length === 1 ? "" : "s"}`}</span>
         </div>
-      </a>`).join("");
+      </a>`;
+    }).join("");
 
     // On touch screens there is no hover, so reveal the tile nearest the
     // middle of the screen as the visitor scrolls.
@@ -267,7 +271,8 @@
       <h1>${esc(g.title)}</h1>
       ${g.description ? `<p>${esc(g.description)}</p>` : ""}`;
 
-    renderWall(wall, g.photos, g.title);
+    if (g.photos.length) renderWall(wall, g.photos, g.title);
+    else wall.outerHTML = `<p class="coming-soon">Coming soon</p>`;
 
     if (GALLERIES.length > 1) {
       const prev = GALLERIES[(index - 1 + GALLERIES.length) % GALLERIES.length];
@@ -277,7 +282,7 @@
         <a href="gallery.html?g=${encodeURIComponent(next.slug)}">${esc(next.title)} &rarr;</a>`;
     }
 
-    setupLightbox(g.photos.map(img), wall);
+    if (g.photos.length) setupLightbox(g.photos.map(img), wall);
   }
 
   // The column of photos on a gallery or award page.
@@ -1063,7 +1068,8 @@
     const GALLERIES = ((data.galleries && data.galleries.galleries) || [])
       .filter((g) => g && g.title)
       .map((g) => ({ ...g, slug: slugify(g.title), photos: (g.photos || []).filter(Boolean) }))
-      .filter((g) => g.photos.length); // a gallery with no photos yet stays hidden
+      // A gallery with no photos yet stays hidden, unless it's marked "coming soon".
+      .filter((g) => g.photos.length || g.comingSoon);
 
     renderChrome(SITE);
     if (page === "home") renderHome(SITE, data.home || {}, GALLERIES);
