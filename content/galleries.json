@@ -1,6 +1,14 @@
 {
   "galleries": [
     {
+      "title": "Selected Works",
+      "description": "",
+      "cover": "",
+      "photos": [],
+      "comingSoon": true,
+      "wide": true
+    },
+    {
       "title": "Industrial",
       "description": "Factories, machinery and working spaces.",
       "cover": "images/gallery/industrial/firstphotoindustrial.jpg",

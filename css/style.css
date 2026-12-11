@@ -597,3 +597,15 @@ a.award-title:hover { text-decoration-color: currentColor; }
   text-transform: uppercase;
   line-height: 1.1;
 }
+
+/* A wide gallery box ("wide": true in galleries.json): the full width of a row,
+   two-thirds as tall as the other covers, with a plain white cover. */
+.portfolio-grid { container-type: inline-size; }
+.tile.tile-wide {
+  flex-basis: 100%;
+  aspect-ratio: auto;
+  height: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * 5 / 6);
+  background: #fff;
+}
+.tile.tile-wide .tile-overlay { background: none; opacity: 1 !important; }
+.tile.tile-wide .tile-title { color: #111; }
