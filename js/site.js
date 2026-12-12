@@ -3,6 +3,16 @@
    online editor (Pages CMS) or in the content/*.json files. */
 (function () {
   const page = document.body.dataset.page;
+  // On the live site (and the preview) each page comes with its content
+  // built in, and has a clean address like /industrial.
+  const BUILT = !!window.SITE_DATA;
+  const enc = encodeURIComponent;
+  const URLS = BUILT
+    ? { home: "/", galleries: "/galleries", about: "/about", contact: "/contact",
+        gallery: (s) => `/${enc(s)}`, award: (s) => `/awards/${enc(s)}` }
+    : { home: "index.html", galleries: "galleries.html", about: "about.html", contact: "contact.html",
+        gallery: (s) => `gallery.html?g=${enc(s)}`, award: (s) => `award.html?a=${enc(s)}` };
+  const pageSlug = (key) => document.body.dataset.slug || new URLSearchParams(location.search).get(key);
   const PAGE_FILES = {
     home: ["home", "galleries"],
     galleries: ["galleries"],
@@ -10,6 +20,7 @@
     award: ["about", "galleries"],
     about: ["about"],
     contact: ["contact"],
+    notfound: [],
   };
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
@@ -34,6 +45,7 @@
     .filter((t) => t.trim()).map((t) => `<p>${esc(t.trim()).replace(/\n/g, "<br>")}</p>`).join("");
 
   async function load(name) {
+    if (BUILT && window.SITE_DATA[name]) return window.SITE_DATA[name];
     const res = await fetch(`content/${name}.json`, { cache: "no-cache" });
     if (!res.ok) throw new Error(`content/${name}.json: ${res.status}`);
     const text = await res.text();
@@ -48,19 +60,21 @@
 
   /* ---------- Header & footer ---------- */
   function renderChrome(SITE) {
+    // The built pages already have a header and footer; draw them afresh.
+    document.querySelectorAll(".site-header, .site-footer").forEach((el) => el.remove());
     const header = document.createElement("header");
     header.className = "site-header";
     const link = (href, label, keys) =>
       `<a href="${href}"${keys.includes(page) ? ' class="active" aria-current="page"' : ""}>${label}</a>`;
     header.innerHTML = `
-      <a class="brand" href="index.html">
+      <a class="brand" href="${URLS.home}">
         <span class="brand-name">${esc(SITE.name)}</span>
         <span class="brand-tag">${esc(SITE.tagline)}</span>
       </a>
       <nav class="nav">
-        ${link("galleries.html", "Galleries", ["galleries", "gallery"])}
-        ${link("about.html", "About", ["about", "award"])}
-        ${link("contact.html", "Contact", ["contact"])}
+        ${link(URLS.galleries, "Galleries", ["galleries", "gallery"])}
+        ${link(URLS.about, "About", ["about", "award"])}
+        ${link(URLS.contact, "Contact", ["contact"])}
       </nav>
       ${SITE.instagram ? `
       <a class="header-icon" href="${esc(SITE.instagram)}" target="_blank" rel="noopener" aria-label="Instagram">
@@ -79,8 +93,22 @@
     footer.className = "site-footer";
     footer.innerHTML = `
       <span>&copy; ${new Date().getFullYear()} ${esc(SITE.name)}. All rights reserved.</span>
-      <span class="social">${SITE.instagram ? `<a href="${esc(SITE.instagram)}" target="_blank" rel="noopener">Instagram</a>` : ""}</span>`;
+      <nav class="footer-links">
+        <a href="${URLS.galleries}">Galleries</a><a href="${URLS.about}">About</a><a href="${URLS.contact}">Contact</a>
+        ${SITE.instagram ? `<a href="${esc(SITE.instagram)}" target="_blank" rel="noopener">Instagram</a>` : ""}
+      </nav>`;
     document.body.append(footer);
+
+    // The top bar slides away while scrolling down, and comes back as soon
+    // as the visitor scrolls up (or reaches the top of the page).
+    let lastY = window.scrollY;
+    window.addEventListener("scroll", () => {
+      const y = window.scrollY;
+      if (document.querySelector(".lightbox.open") || document.body.classList.contains("nav-open")) { lastY = y; return; }
+      if (Math.abs(y - lastY) < 6) return;
+      header.classList.toggle("tucked", y > lastY && y > header.offsetHeight);
+      lastY = y;
+    }, { passive: true });
 
     // Each page's own title and description (written for Google) are kept.
     if (SITE.name && !document.title.includes(SITE.name)) {
@@ -121,7 +149,7 @@
       ? `<img src="${esc(img(HOME.signature))}" alt="${esc(SITE.name)}">`
       : `<span>${esc(SITE.name)}</span>`;
     const sigHTML = `
-      <a class="signature${HOME.signature ? " has-logo" : ""}" href="galleries.html" aria-label="View galleries">${signature}</a>
+      <a class="signature${HOME.signature ? " has-logo" : ""}" href="${URLS.galleries}" aria-label="View galleries">${signature}</a>
       <span class="strip-break" aria-hidden="true"></span>`;
     strip.innerHTML = sigHTML; // logo first, photos once their shapes are known
 
@@ -228,7 +256,7 @@
       const cover = g.cover || g.photos[0];
       const soon = !g.photos.length;
       return `
-      <a class="tile${soon ? " tile-soon" : ""}${g.wide ? " tile-wide" : ""}" href="gallery.html?g=${encodeURIComponent(g.slug)}" style="animation-delay:${i * 120}ms">
+      <a class="tile${soon ? " tile-soon" : ""}${g.wide ? " tile-wide" : ""}" href="${URLS.gallery(g.slug)}" style="animation-delay:${i * 120}ms">
         ${cover && !g.wide ? `<img src="${esc(small(cover))}" alt="${esc(`${g.title} photography by Terrence Cao`)}" loading="${i < 4 ? "eager" : "lazy"}"${coverStyle(g.coverPosition)}>` : ""}
         <div class="tile-overlay">
           <h2 class="tile-title">${esc(g.title)}</h2>
@@ -249,25 +277,25 @@
 
   /* ---------- Single gallery page ---------- */
   function renderGallery(SITE, GALLERIES) {
-    const slug = new URLSearchParams(location.search).get("g");
+    const slug = pageSlug("g");
     const index = GALLERIES.findIndex((g) => g.slug === slug);
     const g = GALLERIES[index];
     const head = document.getElementById("gallery-head");
     const wall = document.getElementById("masonry");
 
     if (!g) {
-      head.innerHTML = `<a class="back-link" href="galleries.html">&larr; All galleries</a><h1>Gallery not found</h1>`;
+      head.innerHTML = `<a class="back-link" href="${URLS.galleries}">&larr; All galleries</a><h1>Gallery not found</h1>`;
       return;
     }
     document.title = `${g.title} — ${SITE.name}`;
     const about = `${g.title} photography by Terrence Cao${g.description ? ". " + g.description : "."}`;
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.content = about;
-    const canonical = Object.assign(document.createElement("link"),
-      { rel: "canonical", href: `https://terrencecaophoto.com/gallery.html?g=${encodeURIComponent(g.slug)}` });
-    document.head.appendChild(canonical);
+    if (!document.querySelector('link[rel="canonical"]'))
+      document.head.appendChild(Object.assign(document.createElement("link"),
+        { rel: "canonical", href: `https://terrencecaophoto.com/${enc(g.slug)}` }));
     head.innerHTML = `
-      <a class="back-link" href="galleries.html">&larr; All galleries</a>
+      <a class="back-link" href="${URLS.galleries}">&larr; All galleries</a>
       <h1>${esc(g.title)}</h1>
       ${g.description ? `<p>${esc(g.description)}</p>` : ""}`;
 
@@ -278,8 +306,8 @@
       const prev = GALLERIES[(index - 1 + GALLERIES.length) % GALLERIES.length];
       const next = GALLERIES[(index + 1) % GALLERIES.length];
       document.getElementById("gallery-nav").innerHTML = `
-        <a href="gallery.html?g=${encodeURIComponent(prev.slug)}">&larr; ${esc(prev.title)}</a>
-        <a href="gallery.html?g=${encodeURIComponent(next.slug)}">${esc(next.title)} &rarr;</a>`;
+        <a href="${URLS.gallery(prev.slug)}">&larr; ${esc(prev.title)}</a>
+        <a href="${URLS.gallery(next.slug)}">${esc(next.title)} &rarr;</a>`;
     }
 
     if (g.photos.length) setupLightbox(g.photos.map(img), wall);
@@ -305,12 +333,12 @@
   function renderAward(SITE, ABOUT) {
     const AWARDS = (ABOUT.awards || []).filter((a) => a && a.title && a.gallery !== false)
       .map((a) => ({ ...a, slug: slugify(a.title), photos: (a.photos || []).filter(Boolean) }));
-    const slug = new URLSearchParams(location.search).get("a");
+    const slug = pageSlug("a");
     const index = AWARDS.findIndex((a) => a.slug === slug);
     const a = AWARDS[index];
     const head = document.getElementById("gallery-head");
     const wall = document.getElementById("masonry");
-    const back = `<a class="back-link" href="about.html">&larr; All awards</a>`;
+    const back = `<a class="back-link" href="${URLS.about}">&larr; All awards</a>`;
 
     if (!a) {
       head.innerHTML = `${back}<h1>Award not found</h1>`;
@@ -319,8 +347,9 @@
     document.title = `${a.title} — ${SITE.name}`;
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.content = `Award-winning photographs by Terrence Cao in the ${a.title}${a.details ? ": " + a.details : "."}`;
-    document.head.appendChild(Object.assign(document.createElement("link"),
-      { rel: "canonical", href: `https://terrencecaophoto.com/award.html?a=${encodeURIComponent(a.slug)}` }));
+    if (!document.querySelector('link[rel="canonical"]'))
+      document.head.appendChild(Object.assign(document.createElement("link"),
+        { rel: "canonical", href: `https://terrencecaophoto.com/awards/${enc(a.slug)}` }));
     head.innerHTML = `
       ${back}
       <h1>${esc(a.title)}</h1>
@@ -338,8 +367,8 @@
       const prev = AWARDS[(index - 1 + AWARDS.length) % AWARDS.length];
       const next = AWARDS[(index + 1) % AWARDS.length];
       document.getElementById("gallery-nav").innerHTML = `
-        <a href="award.html?a=${encodeURIComponent(prev.slug)}">&larr; ${esc(prev.title)}</a>
-        <a href="award.html?a=${encodeURIComponent(next.slug)}">${esc(next.title)} &rarr;</a>`;
+        <a href="${URLS.award(prev.slug)}">&larr; ${esc(prev.title)}</a>
+        <a href="${URLS.award(next.slug)}">${esc(next.title)} &rarr;</a>`;
     }
   }
 
@@ -938,7 +967,7 @@
         <ul class="awards">${ABOUT.awards.map((a) => `
           <li class="award">
             ${a.title && a.gallery !== false
-              ? `<a class="award-logo" href="award.html?a=${encodeURIComponent(slugify(a.title))}" aria-label="${esc(a.title)} photos">${a.logo ? `<img src="${esc(img(a.logo))}" alt="">` : ""}</a>`
+              ? `<a class="award-logo" href="${URLS.award(slugify(a.title))}" aria-label="${esc(a.title)} photos">${a.logo ? `<img src="${esc(img(a.logo))}" alt="">` : ""}</a>`
               : `<span class="award-logo">${a.logo ? `<img src="${esc(img(a.logo))}" alt="">` : ""}</span>`}
             <span class="award-text">
               ${a.link
@@ -956,7 +985,7 @@
         ${ABOUT.portrait ? `<img class="about-photo" src="${esc(img(ABOUT.portrait))}" alt="Terrence Cao, photographer">` : ""}
         ${ABOUT.headline ? `<h1>${esc(ABOUT.headline)}</h1>` : ""}
         ${paragraphs(ABOUT.bio)}
-        ${ABOUT.buttonText ? `<a class="button" href="contact.html">${esc(ABOUT.buttonText)}</a>` : ""}
+        ${ABOUT.buttonText ? `<a class="button" href="${URLS.contact}">${esc(ABOUT.buttonText)}</a>` : ""}
       </div>`;
   }
 

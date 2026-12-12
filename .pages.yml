@@ -39,6 +39,10 @@ content:
         label: Contact form key (Web3Forms)
         type: string
         description: The access key from web3forms.com. Contact form messages are emailed to the address you used there.
+      - name: goatcounter
+        label: Visitor counter code (GoatCounter)
+        type: string
+        description: Your code from goatcounter.com, e.g. "terrencecao" if your dashboard is terrencecao.goatcounter.com. Leave empty to turn the counter off.
       - name: formEndpoint
         label: Custom form address (optional)
         type: string

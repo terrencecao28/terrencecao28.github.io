@@ -30,8 +30,10 @@ the online editor saves your changes there.
 4. Click **Publish repository**. **Untick "Keep this code private"**, because free
    GitHub Pages needs a public repository. Then click **Publish**.
 5. On github.com, open your new repository and go to **Settings → Pages**.
-   Under *Build and deployment*, set **Source: Deploy from a branch**, set the
-   branch to **main** and the folder to **/ (root)**, then click **Save**.
+   Under *Build and deployment*, set **Source: GitHub Actions**. From then on,
+   every push runs build.py on GitHub, which makes the site (clean addresses,
+   sitemap, page-not-found page) and publishes only the website itself, never
+   the private tools.
 6. After a minute or two your site is live at
    `https://YOUR-USERNAME.github.io/REPOSITORY-NAME/`. The address is shown on that
    same Settings → Pages screen.

@@ -11,3 +11,6 @@ __pycache__/
 /Screenshot *.png
 /Photography Website/
 .removed/
+
+# The built website (made by build.py; GitHub builds its own copy).
+_site/

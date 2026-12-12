@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 os.chdir(ROOT)
 sys.path.insert(0, ROOT)
 import update_photos as up  # noqa: E402
+import build  # noqa: E402
 
 LOCK = threading.Lock()
 FOLDER_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
@@ -76,12 +77,39 @@ def publish():
     return True, "Published! The live site updates in a minute or two."
 
 
+def built_page(path):
+    """The page at this address, made the same way as on the live site."""
+    name = urllib.parse.unquote(path).lstrip("/") or "index.html"
+    if os.path.splitext(name)[1] not in ("", ".html", ".xml"):
+        return None
+    with LOCK:
+        sync()
+        pages = build.Site().pages()
+    for key in (name, name + ".html"):
+        if key in pages:
+            return 200, pages[key]
+    if os.path.isfile(os.path.join(ROOT, name)):
+        return None  # e.g. the Add Photos page, which only exists here
+    return 404, pages["404.html"]
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         path = urllib.parse.urlparse(self.path).path
         if path in ("/content/galleries.json", "/content/home.json"):
             with LOCK:
                 sync()
+        page = built_page(path) if not path.startswith("/api/") else None
+        if page:
+            code, text = page
+            body = text.encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/xml" if path.endswith(".xml") else "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if path == "/api/galleries":
             with LOCK:
                 sync()

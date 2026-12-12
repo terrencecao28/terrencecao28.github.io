@@ -618,3 +618,22 @@ a.award-title:hover { text-decoration-color: currentColor; }
 /* While a photo shrinks back into the gallery, the viewer sits behind the
    top bar so the photo never covers it. */
 .lightbox.closing { z-index: 40; }
+
+/* The top bar slides away while scrolling down a page and comes back when
+   scrolling up. */
+.site-header { transition: transform .3s ease; view-transition-name: site-header; }
+.site-header.tucked { transform: translateY(-100%); }
+body.nav-open .site-header.tucked { transform: none; }
+
+/* Going from one page to the next fades between them, while the top bar
+   stays put. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
+
+/* Links at the bottom of every page. */
+.site-footer .footer-links { display: flex; flex-wrap: wrap; gap: 20px; }
+
+/* Page not found. */
+.not-found { max-width: 560px; margin: 0 auto; padding: 18vh var(--gutter); text-align: center; }
+.not-found h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(2.4rem, 6vw, 3.6rem); margin: 0 0 8px; }
+.not-found p { color: var(--muted); margin: 0 0 32px; }
