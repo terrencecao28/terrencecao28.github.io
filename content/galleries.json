@@ -2,7 +2,7 @@
   "galleries": [
     {
       "title": "Selected Works",
-      "description": "",
+      "description": "A selection of favorite photographs from across every gallery: Alpine valleys and Antarctic ice, portraits and city streets, golden-hour light and the geometry of modern buildings. A good place to start.",
       "cover": "images/gallery/selected-works/firstphotolandscape-copy.jpg",
       "photos": [
         "images/gallery/selected-works/firstphotolandscape-copy.jpg",
@@ -28,7 +28,7 @@
     },
     {
       "title": "Industrial",
-      "description": "Factories, machinery and working spaces.",
+      "description": "Factories, workshops and the people who work in them. Welders throwing sparks, workers at their benches and long, hazy factory floors sit alongside quieter traces of industry: a digger's arm resting in the grass, an empty stadium, an old petrol station and corrugated sheds.",
       "cover": "images/gallery/industrial/firstphotoindustrial.jpg",
       "photos": [
         "images/gallery/industrial/firstphotoindustrial.jpg",
@@ -48,7 +48,7 @@
     },
     {
       "title": "Golden",
-      "description": "Warm light at the edges of the day.",
+      "description": "Photographs made in the warm, low light at the start and end of the day. Sunsets over Florence and Budapest's Parliament, light pouring down a dark corridor, a sunlit portrait, and the glow inside domes and spiraling ceilings.",
       "cover": "images/gallery/golden/firstphotogolden.jpg",
       "photos": [
         "images/gallery/golden/firstphotogolden.jpg",
@@ -66,7 +66,7 @@
     },
     {
       "title": "Antarctic",
-      "description": "Ice, sea and life at the end of the world.",
+      "description": "Ice, sea and wildlife from a journey to Antarctica. Towering icebergs and snow-covered peaks frame gentoo, chinstrap and Adélie penguins, seals resting on the ice and swimming through the waves, and a whale's tail as it dives.",
       "cover": "images/gallery/antarctic/firstphotoantarctic.jpg",
       "photos": [
         "images/gallery/antarctic/firstphotoantarctic.jpg",
@@ -89,7 +89,7 @@
     },
     {
       "title": "Tangible",
-      "description": "Quiet details and still moments.",
+      "description": "Studio still lifes of objects up close. Perfume bottles, compacts, lipsticks and mascara are lit like advertisements, alongside sculptural mushrooms against black and a vintage electric fan.",
       "cover": "images/gallery/stills/firstphotostills.jpg",
       "photos": [
         "images/gallery/stills/firstphotostills.jpg",
@@ -108,7 +108,7 @@
     },
     {
       "title": "Shapes",
-      "description": "Lines, patterns and form.",
+      "description": "Architecture reduced to line, pattern and form, mostly in black and white. Repeating windows, sweeping rooflines, rippling facades and faceted domes, with the occasional cactus standing in for a building.",
       "cover": "images/gallery/shapes/firstphotoshapes.jpg",
       "photos": [
         "images/gallery/shapes/firstphotoshapes.jpg",
@@ -127,7 +127,7 @@
     },
     {
       "title": "Vistas",
-      "description": "Wide open places.",
+      "description": "Landscapes and travel views, mostly from Italy and the Alps. Green mountain valleys and cable cars, the sea stacks and beaches of the coast, Tuscan hills and old towns, and a ship passing under a bridge in Istanbul.",
       "cover": "images/gallery/landscape/firstphotolandscape.jpg",
       "photos": [
         "images/gallery/landscape/firstphotolandscape.jpg",
@@ -151,7 +151,7 @@
     },
     {
       "title": "Presence",
-      "description": "Faces, portraits and personalities.",
+      "description": "Portraits of people, from studio sessions to faces met while traveling. Fashion portraits and close studio work sit beside a girl in a silver headdress, a chef at work in his kitchen and quiet moments in natural light.",
       "cover": "images/gallery/people/firstphotopeople.jpg",
       "photos": [
         "images/gallery/people/firstphotopeople.jpg",
@@ -174,7 +174,7 @@
     },
     {
       "title": "Fleeting",
-      "description": "Everyday moments in the city.",
+      "description": "Street photography from New York and the towns of Italy: chance encounters, passing characters and everyday life. A woman leaning on a yellow cab, an older man in a doorway, café tables in the sun and costumed flag bearers in the streets of Tuscany.",
       "cover": "images/gallery/street/firstphotostreet.jpg",
       "photos": [
         "images/gallery/street/firstphotostreet.jpg",
@@ -195,7 +195,7 @@
     },
     {
       "title": "Action",
-      "description": "Sports, speed and movement.",
+      "description": "Sports from the sidelines: Friday night football under the stadium lights, tennis on the courts, and the moments in between, from a coach's talk in the huddle to a player waiting for his turn.",
       "cover": "images/gallery/action/firstphotoaction.jpg",
       "photos": [
         "images/gallery/action/firstphotoaction.jpg",
@@ -213,7 +213,7 @@
     },
     {
       "title": "Film",
-      "description": "Photographs shot on film.",
+      "description": "Black-and-white photographs shot on film in the hill towns of Tuscany. Street musicians, craftsmen at work in their shops, steep stone lanes and wide views across the countryside.",
       "cover": "",
       "photos": [
         "images/gallery/film/img-2209.jpg",

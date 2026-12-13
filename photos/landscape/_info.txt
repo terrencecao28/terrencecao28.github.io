@@ -1,3 +1,3 @@
 # Gallery settings (all optional). Lines starting with # are ignored.
 title: Vistas
-description: Wide open places.
+description: Landscapes and travel views, mostly from Italy and the Alps. Green mountain valleys and cable cars, the sea stacks and beaches of the coast, Tuscan hills and old towns, and a ship passing under a bridge in Istanbul.

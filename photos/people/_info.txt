@@ -1,3 +1,3 @@
 # Gallery settings (all optional). Lines starting with # are ignored.
 title: Presence
-description: Faces, portraits and personalities.
+description: Portraits of people, from studio sessions to faces met while traveling. Fashion portraits and close studio work sit beside a girl in a silver headdress, a chef at work in his kitchen and quiet moments in natural light.

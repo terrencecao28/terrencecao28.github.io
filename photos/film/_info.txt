@@ -1,3 +1,3 @@
 # Gallery settings (all optional). Lines starting with # are ignored.
 title: Film
-description: Photographs shot on film.
+description: Black-and-white photographs shot on film in the hill towns of Tuscany. Street musicians, craftsmen at work in their shops, steep stone lanes and wide views across the countryside.

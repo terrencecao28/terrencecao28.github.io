@@ -1,3 +1,3 @@
 # Gallery settings (all optional). Lines starting with # are ignored.
 title: Shapes
-description: Lines, patterns and form.
+description: Architecture reduced to line, pattern and form, mostly in black and white. Repeating windows, sweeping rooflines, rippling facades and faceted domes, with the occasional cactus standing in for a building.

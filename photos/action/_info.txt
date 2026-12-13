@@ -1,4 +1,4 @@
 # Gallery settings (all optional). Lines starting with # are ignored.
 title: Action
-description: Sports, speed and movement.
+description: Sports from the sidelines: Friday night football under the stadium lights, tennis on the courts, and the moments in between, from a coach's talk in the huddle to a player waiting for his turn.
 cover position: bottom

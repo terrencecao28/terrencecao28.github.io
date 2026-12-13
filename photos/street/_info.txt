@@ -1,3 +1,3 @@
 # Gallery settings (all optional). Lines starting with # are ignored.
 title: Fleeting
-description: Everyday moments in the city.
+description: Street photography from New York and the towns of Italy: chance encounters, passing characters and everyday life. A woman leaning on a yellow cab, an older man in a doorway, café tables in the sun and costumed flag bearers in the streets of Tuscany.

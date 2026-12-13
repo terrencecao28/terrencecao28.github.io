@@ -387,7 +387,7 @@
               <input type="text" id="g-pos-custom" placeholder="e.g. 30% (0% = top, 100% = bottom)" value="${preset === "custom" ? esc(g.coverPosition) : ""}"${preset === "custom" ? "" : " hidden"}>
             </div>
           </div>
-          <div class="field"><label for="g-desc">Description</label><textarea id="g-desc" style="min-height:70px">${esc(g.description)}</textarea><span class="hint">One short line under the gallery's name. Also shown in Google results.</span></div>
+          <div class="field"><label for="g-desc">Description</label><textarea id="g-desc" style="min-height:110px">${esc(g.description)}</textarea><span class="hint">A short paragraph about what's in this gallery, shown under its name. Google shows the start of it in search results.</span></div>
           <div class="field"><label for="g-cap">Caption</label><textarea id="g-cap" style="min-height:130px" placeholder="A few sentences about this gallery: where and when the photos were taken, and what they're about.">${esc(g.caption)}</textarea><span class="hint">Shown under the description on the gallery's page. Leave an empty line between paragraphs. Leave empty for no caption.</span></div>
           <label class="check"><input type="checkbox" id="g-soon"${g.comingSoon ? " checked" : ""}><span>Show it even with no photos<small>An empty gallery then appears with a grey cover and "Coming soon".</small></span></label>
           <label class="check"><input type="checkbox" id="g-wide"${g.wide ? " checked" : ""}><span>Full-width box<small>A wide box across the whole row with just the name, like Selected Works.</small></span></label>
