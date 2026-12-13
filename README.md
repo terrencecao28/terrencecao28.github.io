@@ -92,18 +92,22 @@ files: `site.json`, `home.json`, `galleries.json`, `about.json` and
 
 ---
 
-## Adding photos with the Add Photos page (easiest)
+## Editing the website with the Website Editor (easiest)
 
-Double-click **`Add Photos.command`**. A page opens in your browser where you:
+Double-click **`Edit Website.command`**. The Website Editor opens in your
+browser. Keep the Terminal window it opens running while you edit.
 
-- pick a gallery (or make a new one),
-- drag photos onto it (they're added and resized automatically),
-- remove a photo with the **×** on it (it goes to your Mac's Trash), and
-- click **Publish to website** to put your changes on the live site.
-
-If publishing says it couldn't reach GitHub, your changes are still saved:
-open GitHub Desktop and click **Push origin**. Close the Terminal window
-when you're done.
+- **Galleries & photos:** add photos by dragging them in, remove one with
+  **×** (it goes to your Mac's Trash), drag photos into any order, make one
+  the cover with **★**, and rename, describe, reorder, create or delete
+  galleries. The Home page photos and logo are here too.
+- **Words:** your name, the Google description, the About and Contact pages.
+- **Awards:** add, edit, reorder and delete awards, with their logos and photos.
+- **Photo sizes:** how many photos sit side by side, the space between them,
+  covers per row, the cover shape and the full-width box height, with a live
+  preview.
+- **Publish to website** puts your saved changes on the live site. If GitHub
+  Desktop opens, click **Push origin** there.
 
 ## Adding photos from your computer (the easy way)
 

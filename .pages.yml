@@ -43,6 +43,16 @@ content:
         label: Visitor counter code (GoatCounter)
         type: string
         description: Your code from goatcounter.com, e.g. "terrencecao" if your dashboard is terrencecao.goatcounter.com. Leave empty to turn the counter off.
+      - name: layout
+        label: Photo sizes
+        type: object
+        description: Easier to change in the Website Editor on your Mac (Edit Website.command).
+        fields:
+          - { name: galleryColumns, label: Photos side by side in a gallery (1-4), type: number }
+          - { name: photoGap, label: Space between photos (pixels), type: number }
+          - { name: galleriesPerRow, label: Gallery covers per row (2-5), type: number }
+          - { name: coverShape, label: Cover shape (tall / square / wide), type: string }
+          - { name: wideBoxHeight, label: Full-width box height (% of a cover), type: number }
       - name: formEndpoint
         label: Custom form address (optional)
         type: string

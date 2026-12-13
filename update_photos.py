@@ -7,9 +7,9 @@ every time a page loads, so a photo you drop into a folder shows up when you
 refresh.
 
 HOW THE FOLDERS WORK
-  photos/<gallery>/   Every photo in the folder is shown in that gallery, in
-                      filename order (name them 01.jpg, 02.jpg... to choose the
-                      order). Delete a photo from the folder and it disappears
+  photos/<gallery>/   Every photo in the folder is shown in that gallery. New
+                      photos go at the end, in filename order; drag them into
+                      any order in the Website Editor. Delete a photo from the folder and it disappears
                       from the site. A new folder becomes a new gallery.
   firstphoto...       Name a photo starting with "firstphoto" (for example
                       firstphotogolden.jpg) to make it the gallery's cover.
@@ -213,6 +213,13 @@ def sync_folder(name):
     return paths, (cover if cover in paths else None)
 
 
+def keep_order(current, folder_photos, ours):
+    """The folder's photos, in the order already saved (set in the Website
+    Editor), with any new photos added at the end in filename order."""
+    kept = [p for p in current or [] if isinstance(p, str) and p.startswith(ours) and p in folder_photos]
+    return kept + [p for p in folder_photos if p not in kept]
+
+
 def read_info(folder):
     info = {}
     path = os.path.join(folder, "_info.txt")
@@ -257,25 +264,32 @@ def sync_galleries():
         info = read_info(folder)
         title = info.get("title") or name.replace("-", " ").replace("_", " ").title()
         folder_photos, first_cover = sync_folder(name)
-        gallery = next((g for g in galleries
-                        if slugify(g.get("title", "")) in (slugify(title), slugify(name))), None)
+        gallery = next((g for g in galleries if g.get("folder") == name), None) or \
+            next((g for g in galleries if not g.get("folder")
+                  and slugify(g.get("title", "")) in (slugify(title), slugify(name))), None)
         if gallery is None:
             if not folder_photos:
                 continue
             gallery = {"title": title, "description": info.get("description", ""), "cover": "", "photos": []}
             galleries.append(gallery)
+        gallery["folder"] = name
 
         ours = (f"{WEB_URL}/{name}/", f"photos/{name}/")
         others = [p for p in gallery.get("photos") or []
                   if not (isinstance(p, str) and p.startswith(ours))]
         if folder_photos:
             others = [p for p in others if not is_demo(p)]  # real photos replace the samples
-        gallery["photos"] = folder_photos + others
+        gallery["photos"] = keep_order(gallery.get("photos"), folder_photos, ours) + others
 
         cover = gallery.get("cover") or ""
-        if (folder_photos and is_demo(cover)) or cover.startswith(ours):
-            cover = ""
-        gallery["cover"] = first_cover or cover
+        if gallery.get("coverFixed") and cover in gallery["photos"]:
+            pass  # a cover chosen in the Website Editor stays
+        else:
+            gallery.pop("coverFixed", None)
+            if (folder_photos and is_demo(cover)) or cover.startswith(ours):
+                cover = ""
+            cover = first_cover or cover
+        gallery["cover"] = cover
         if info.get("cover position"):
             gallery["coverPosition"] = info["cover position"]
 
@@ -309,7 +323,7 @@ def sync_home():
     photos = home.get("photos") or []
     files = sync_folder("_home")[0] if os.path.isdir(home_dir) else []
     if files:
-        home["photos"] = files[:6]
+        home["photos"] = keep_order(photos, files, (f"{WEB_URL}/_home/",))[:6]
     elif photos and all(isinstance(p, str) and p.startswith((f"{WEB_URL}/_home/", "photos/_home/")) for p in photos):
         home["photos"] = []  # folder emptied: go back to the gallery cover photos
     if save_if_changed(HOME_FILE, home, before):
@@ -338,7 +352,7 @@ def sync_awards():
         ours = (f"{WEB_URL}/{rel}/", f"photos/{rel}/")
         others = [p for p in award.get("photos") or []
                   if not (isinstance(p, str) and p.startswith(ours)) and not missing(p)]
-        award["photos"] = folder_photos + others
+        award["photos"] = keep_order(award.get("photos"), folder_photos, ours) + others
     # Web copies for awards that were renamed or removed are cleared away.
     for base in (WEB_DIR, SMALL_DIR):
         web_root = os.path.join(base, AWARDS_DIR)

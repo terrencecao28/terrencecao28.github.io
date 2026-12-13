@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <title>Website Editor — Terrence Cao Photography</title>
+  <!-- The Website Editor. It only works on your Mac (double-click
+       "Edit Website.command"), and is never put on the live site. -->
+  <style>
+    body { background: #0e0e0e; }
+    .ed-top {
+      position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
+      padding: 14px var(--gutter); background: rgba(14,14,14,.96); border-bottom: 1px solid var(--line); backdrop-filter: blur(8px);
+    }
+    .ed-top h1 { font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; margin: 0; }
+    .ed-tabs { display: flex; gap: 4px; margin-right: auto; flex-wrap: wrap; }
+    .ed-tabs button { font: inherit; font-size: .9rem; color: var(--muted); background: none; border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+    .ed-tabs button:hover { color: var(--text); }
+    .ed-tabs button.on { color: var(--text); background: #1d1d1d; }
+    .ed-pub { display: flex; align-items: center; gap: 12px; }
+    .ed-dot { font-size: .8rem; color: var(--muted); }
+    .ed-dot.pending { color: #f3c969; }
+    .ed-main { max-width: 1240px; width: 100%; margin: 0 auto; padding: 32px var(--gutter) 120px; }
+    .ed-main a { color: var(--text); }
+    .ed-pane[hidden] { display: none !important; }
+    h2.ed-h { font-family: var(--font-display); font-weight: 500; font-size: 2rem; margin: 0 0 4px; }
+    .ed-lede { color: var(--muted); margin: 0 0 28px; max-width: 720px; }
+    h3.ed-sub { font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin: 36px 0 14px; }
+
+    .btn { font: inherit; font-size: .9rem; color: var(--text); background: #1a1a1a; border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; cursor: pointer; white-space: nowrap; }
+    .btn:hover { border-color: #555; }
+    .btn.primary { background: var(--text); color: #0b0b0b; border-color: var(--text); font-weight: 500; }
+    .btn.danger { color: #ff8a80; border-color: #4a2523; }
+    .btn.danger:hover { background: #2a1513; }
+    .btn:disabled { opacity: .45; cursor: default; }
+    .btn.small { padding: 4px 10px; font-size: .8rem; }
+
+    .ed-split { display: grid; grid-template-columns: 260px 1fr; gap: 32px; align-items: start; }
+    @media (max-width: 860px) { .ed-split { grid-template-columns: 1fr; } }
+    .ed-list { position: sticky; top: 90px; display: flex; flex-direction: column; gap: 4px; }
+    .ed-list .item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; background: none; color: var(--muted); font: inherit; text-align: left; }
+    .ed-list .item:hover { color: var(--text); background: #161616; }
+    .ed-list .item.on { color: var(--text); background: #1d1d1d; border-color: var(--line); }
+    .ed-list .item img, .ed-list .item .ph { width: 36px; height: 36px; object-fit: cover; border-radius: 4px; flex: none; background: #2a2a2a; }
+    .ed-list .item .meta { font-size: .72rem; color: var(--muted); display: block; }
+    .ed-list .item .grip { margin-left: auto; color: #555; cursor: grab; letter-spacing: -2px; }
+    .ed-list .item.drag-over { border-color: var(--text); }
+    .ed-list .sep { height: 1px; background: var(--line); margin: 8px 0; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+    .field > label, .lbl { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .field .hint { font-size: .8rem; color: #777; }
+    .ed-main input[type=text], .ed-main input[type=url], .ed-main textarea, .ed-main select {
+      font: inherit; font-size: .95rem; color: var(--text); background: #151515; border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; width: 100%;
+    }
+    .ed-main textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+    .ed-main input:focus, .ed-main textarea:focus, .ed-main select:focus { outline: none; border-color: #777; }
+    .check { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 14px; cursor: pointer; }
+    .check input { margin-top: 4px; accent-color: #fff; }
+    .check small { display: block; color: #777; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+    @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
+    .card { background: #131313; border: 1px solid var(--line); border-radius: 10px; padding: 22px 22px 6px; margin-bottom: 18px; }
+    .savebar { display: flex; gap: 12px; align-items: center; margin: 8px 0 24px; }
+    .msg { font-size: .88rem; color: var(--muted); white-space: pre-wrap; }
+    .msg.ok { color: #9be39b; } .msg.err { color: #ff8a80; }
+
+    .drop { border: 1.5px dashed #444; border-radius: 10px; padding: 26px 20px; text-align: center; color: var(--muted); cursor: pointer; transition: border-color .2s, background .2s; margin-bottom: 14px; }
+    .drop strong { color: var(--text); font-weight: 500; }
+    .drop.over { border-color: var(--text); background: #161616; }
+    .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+    .ph-tile { position: relative; aspect-ratio: 1; background: #1a1a1a; border-radius: 6px; overflow: hidden; cursor: grab; border: 2px solid transparent; }
+    .ph-tile.drag-over { border-color: #fff; }
+    .ph-tile.dragging { opacity: .35; }
+    .ph-tile img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+    .ph-tile .num { position: absolute; left: 6px; bottom: 6px; font-size: .7rem; background: rgba(0,0,0,.7); padding: 1px 6px; border-radius: 3px; }
+    .ph-tile .badge { position: absolute; top: 6px; left: 6px; font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; background: #fff; color: #000; padding: 2px 6px; border-radius: 3px; font-weight: 600; }
+    .ph-tile .acts { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
+    .ph-tile:hover .acts, .ph-tile:focus-within .acts { opacity: 1; }
+    .ph-tile .acts button { width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(0,0,0,.75); color: #fff; font-size: 15px; line-height: 28px; cursor: pointer; padding: 0; }
+    .ph-tile .acts button:hover { background: #333; }
+    .ph-tile .acts button.rm:hover { background: #b3261e; }
+    .empty { color: #777; padding: 10px 0; }
+
+    .imgfield { display: flex; gap: 14px; align-items: center; }
+    .imgfield .prev { width: 84px; height: 84px; border-radius: 6px; background: #1a1a1a center/contain no-repeat; border: 1px solid var(--line); flex: none; }
+
+    .award-card .head { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .award-card .head strong { font-weight: 500; }
+    details.award-photos { margin: 4px 0 16px; }
+    details.award-photos summary { cursor: pointer; color: var(--muted); font-size: .9rem; margin-bottom: 12px; }
+
+    .sizes { display: grid; grid-template-columns: 380px 1fr; gap: 32px; align-items: start; }
+    @media (max-width: 980px) { .sizes { grid-template-columns: 1fr; } }
+    .slider { margin-bottom: 22px; }
+    .slider .top { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .slider output { font-variant-numeric: tabular-nums; }
+    .slider input[type=range] { width: 100%; accent-color: #fff; }
+    .seg { display: flex; gap: 6px; }
+    .seg label { flex: 1; text-align: center; border: 1px solid var(--line); border-radius: 6px; padding: 8px 4px; cursor: pointer; font-size: .9rem; color: var(--muted); }
+    .seg input { display: none; }
+    .seg input:checked + span { color: var(--text); }
+    .seg label:has(input:checked) { border-color: #fff; color: var(--text); background: #1d1d1d; }
+    .frame { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #000; position: sticky; top: 90px; }
+    .frame .bar { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--line); background: #141414; }
+    .frame .bar select { width: auto; padding: 5px 10px; font-size: .85rem; }
+    .frame iframe { width: 100%; height: 70vh; border: 0; display: block; background: #0b0b0b; }
+    .offline { max-width: 560px; margin: 15vh auto; padding: 0 20px; color: var(--muted); }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #222; border: 1px solid #444; color: var(--text); padding: 10px 18px; border-radius: 8px; font-size: .9rem; z-index: 50; max-width: 90vw; white-space: pre-wrap; display: none; }
+    .toast.err { border-color: #7a2f2a; color: #ffb4ab; }
+  </style>
+</head>
+<body>
+  <header class="ed-top">
+    <h1>Website Editor</h1>
+    <nav class="ed-tabs" id="tabs">
+      <button data-tab="galleries" class="on">Galleries &amp; photos</button>
+      <button data-tab="words">Words</button>
+      <button data-tab="awards">Awards</button>
+      <button data-tab="sizes">Photo sizes</button>
+    </nav>
+    <div class="ed-pub">
+      <a class="btn" href="/" target="_blank">View site &nearr;</a>
+      <span class="ed-dot" id="pub-dot"></span>
+      <button class="btn primary" id="publish" type="button">Publish to website</button>
+    </div>
+  </header>
+
+  <main class="ed-main" id="app">
+    <!-- Galleries & photos -->
+    <section class="ed-pane" data-pane="galleries">
+      <div class="ed-split">
+        <div>
+          <div class="ed-list" id="gal-list"></div>
+          <div style="margin-top:12px"><button class="btn" id="new-gallery" type="button">+ New gallery</button></div>
+          <p class="hint" style="color:#777;font-size:.8rem;margin-top:12px">Drag galleries by <span style="letter-spacing:-2px">⋮⋮</span> to change their order on the site.</p>
+        </div>
+        <div id="gal-panel"></div>
+      </div>
+    </section>
+
+    <!-- Words -->
+    <section class="ed-pane" data-pane="words" hidden>
+      <h2 class="ed-h">Words</h2>
+      <p class="ed-lede">Everything written on your website. Gallery names and descriptions are under Galleries &amp; photos; awards are under Awards.</p>
+      <div id="words"></div>
+    </section>
+
+    <!-- Awards -->
+    <section class="ed-pane" data-pane="awards" hidden>
+      <h2 class="ed-h">Awards</h2>
+      <p class="ed-lede">The awards on your About page, in order. Each one can have its own page of photos, opened by clicking its logo.</p>
+      <div id="awards"></div>
+    </section>
+
+    <!-- Photo sizes -->
+    <section class="ed-pane" data-pane="sizes" hidden>
+      <h2 class="ed-h">Photo sizes</h2>
+      <p class="ed-lede">How big your photos and gallery covers are. The preview on the right updates as you go; nothing changes on your site until you click Save.</p>
+      <div class="sizes">
+        <div id="size-form"></div>
+        <div class="frame">
+          <div class="bar">
+            <select id="frame-page"></select>
+            <span class="ed-dot">Preview</span>
+          </div>
+          <iframe id="frame" title="Preview of your website"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (function () {
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const slugify = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const enc = encodeURIComponent;
+    let S = null;               // everything the editor knows (from /api/state)
+    let sel = localStorage.getItem("edSel") || "home";   // selected gallery: "home" or a gallery index
+    const dirty = new Set();    // forms with unsaved changes
+
+    let toastTimer;
+    function toast(msg, err) {
+      const t = $("toast");
+      t.textContent = msg; t.className = "toast" + (err ? " err" : ""); t.style.display = "block";
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = "none"; }, err ? 7000 : 3000);
+    }
+    async function api(path, opts = {}) {
+      if (opts.json !== undefined) {
+        opts = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(opts.json) };
+      }
+      const res = await fetch(path, opts);
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || body.message || `Something went wrong (${res.status}).`);
+      return body;
+    }
+    async function load() {
+      S = await api("/api/state");
+      renderPub();
+      return S;
+    }
+    function renderPub() {
+      const p = S.publish || {};
+      const pending = p.changed || p.ahead > 0;
+      $("pub-dot").textContent = pending ? "● Changes not on the live site yet" : "✓ Live site is up to date";
+      $("pub-dot").className = "ed-dot" + (pending ? " pending" : "");
+    }
+
+    /* ---------- tabs ---------- */
+    function showTab(name) {
+      document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+      document.querySelectorAll(".ed-pane").forEach((p) => { p.hidden = p.dataset.pane !== name; });
+      localStorage.setItem("edTab", name);
+      if (name === "sizes") reloadFrame();
+    }
+    $("tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showTab(b.dataset.tab); });
+
+    /* ---------- a grid of photos: add, remove, reorder, choose the cover ---------- */
+    // opts: { photos, cover, upload: query, folder, orderQuery, canCover, coverIndex, max }
+    function photoBox(el, opts) {
+      const id = "f" + Math.random().toString(36).slice(2);
+      const full = opts.max && opts.photos.length >= opts.max;
+      el.innerHTML = `
+        <div class="drop" tabindex="0" role="button"${full ? " hidden" : ""}><strong>Drag photos here</strong>, or click to choose them.<br>
+          <small>JPG, PNG, HEIC and more. Your full-size originals stay on your Mac; the site uses smaller copies.</small></div>
+        <input type="file" id="${id}" accept="image/*,.heic,.heif,.tif,.tiff" multiple hidden>
+        <div class="msg" style="margin-bottom:12px"></div>
+        <div class="photos">${opts.photos.map((p, i) => `
+          <div class="ph-tile" draggable="true" data-web="${esc(p.web)}" data-file="${esc(p.file)}">
+            <img src="${esc(p.thumb)}?t=${Date.now()}" alt="" loading="lazy">
+            ${opts.canCover && p.web === opts.cover ? '<span class="badge">Cover</span>' : ""}
+            <span class="num">${i + 1}</span>
+            ${p.broken ? '<span class="badge" style="background:#b3261e;color:#fff">Can\'t read this file</span>' : ""}
+            <div class="acts">
+              ${opts.canCover && p.web !== opts.cover ? `<button type="button" class="cv" title="Make this the cover">★</button>` : ""}
+              <button type="button" class="rm" title="Remove this photo">&times;</button>
+            </div>
+          </div>`).join("") || '<div class="empty">No photos yet.</div>'}</div>`;
+      const drop = el.querySelector(".drop"), input = el.querySelector("input"), msg = el.querySelector(".msg"), grid = el.querySelector(".photos");
+      const say = (t, k) => { msg.textContent = t; msg.className = "msg" + (k ? " " + k : ""); };
+
+      async function upload(files) {
+        files = [...files].filter((f) => f.size);
+        if (!files.length) return;
+        let done = 0; const failed = [];
+        for (const f of files) {
+          say(`Adding ${done + failed.length + 1} of ${files.length}: ${f.name}…`);
+          try { await api(`/api/upload?${opts.upload}&name=${enc(f.name)}`, { method: "POST", body: f }); done++; }
+          catch (e) { failed.push(`${f.name}: ${e.message}`); }
+        }
+        say("Preparing the photos for the website…");
+        await load(); render();
+        toast(`Added ${done} photo${done === 1 ? "" : "s"}.` + (failed.length ? `\nNot added:\n${failed.join("\n")}` : ""), failed.length > 0);
+      }
+      drop.addEventListener("click", () => input.click());
+      drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
+      input.addEventListener("change", () => { upload(input.files); input.value = ""; });
+      ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { if (!e.dataTransfer.types.includes("Files")) return; e.preventDefault(); drop.classList.add("over"); }));
+      ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+      drop.addEventListener("drop", (e) => upload(e.dataTransfer.files));
+
+      grid.addEventListener("click", async (e) => {
+        const tile = e.target.closest(".ph-tile"); if (!tile) return;
+        if (e.target.closest(".rm")) {
+          if (!confirm(`Remove "${tile.dataset.file}"?\n\nThe original goes to your Mac's Trash, so you can get it back.`)) return;
+          try {
+            await api(`/api/remove?gallery=${enc(opts.folder)}&file=${enc(tile.dataset.file)}`, { method: "POST" });
+            await load(); render(); toast("Photo removed (it's in the Trash).");
+          } catch (err) { toast(err.message, true); }
+        } else if (e.target.closest(".cv")) {
+          try { await api(`/api/set-cover?index=${opts.coverIndex}`, { json: { web: tile.dataset.web } }); await load(); render(); toast("Cover changed."); }
+          catch (err) { toast(err.message, true); }
+        }
+      });
+
+      // Drag a photo onto another to move it there.
+      let dragged = null;
+      grid.addEventListener("dragstart", (e) => {
+        dragged = e.target.closest(".ph-tile"); if (!dragged) return;
+        dragged.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", "photo");
+      });
+      grid.addEventListener("dragend", () => { if (dragged) dragged.classList.remove("dragging"); dragged = null; grid.querySelectorAll(".drag-over").forEach((t) => t.classList.remove("drag-over")); });
+      grid.addEventListener("dragover", (e) => {
+        const t = e.target.closest(".ph-tile"); if (!dragged || !t) return;
+        e.preventDefault(); grid.querySelectorAll(".drag-over").forEach((x) => x.classList.remove("drag-over")); if (t !== dragged) t.classList.add("drag-over");
+      });
+      grid.addEventListener("drop", async (e) => {
+        const t = e.target.closest(".ph-tile"); if (!dragged || !t || t === dragged) return;
+        e.preventDefault();
+        const tiles = [...grid.querySelectorAll(".ph-tile")];
+        if (tiles.indexOf(dragged) < tiles.indexOf(t)) t.after(dragged); else t.before(dragged);
+        const order = [...grid.querySelectorAll(".ph-tile")].map((x) => x.dataset.web);
+        try { await api(`/api/order-photos?${opts.orderQuery}`, { json: { order } }); await load(); render(); toast("Order saved."); }
+        catch (err) { toast(err.message, true); }
+      });
+    }
+
+    /* ---------- Galleries & photos ---------- */
+    function renderList() {
+      const thumb = (p) => p ? `<img src="${esc(p.replace("images/gallery/", "images/small/"))}" alt="">` : '<span class="ph"></span>';
+      const homeCover = S.homePhotos[0] && S.homePhotos[0].web;
+      $("gal-list").innerHTML = `
+        <button class="item${sel === "home" ? " on" : ""}" data-sel="home">${thumb(homeCover)}<span>Home page<span class="meta">${S.homePhotos.length ? `${S.homePhotos.length} of 6 photos` : "Uses gallery covers"}</span></span></button>
+        <div class="sep"></div>
+        ${S.galleries.map((g) => `
+        <button class="item${String(sel) === String(g.index) ? " on" : ""}" data-sel="${g.index}" draggable="true">
+          ${thumb(g.cover || (g.photos[0] && g.photos[0].web))}
+          <span>${esc(g.title)}<span class="meta">${g.photos.length ? `${g.photos.length} photo${g.photos.length === 1 ? "" : "s"}` : g.comingSoon ? "Coming soon" : "Hidden (no photos)"}</span></span>
+          <span class="grip" title="Drag to reorder">⋮⋮</span>
+        </button>`).join("")}`;
+    }
+    function render() {
+      if (sel !== "home" && !S.galleries.some((g) => String(g.index) === String(sel))) sel = "home";
+      renderList();
+      if (sel === "home") renderHome(); else renderGallery(S.galleries.find((g) => String(g.index) === String(sel)));
+    }
+    $("gal-list").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-sel]"); if (!b) return;
+      if (dirty.has("gallery") && !confirm("You have unsaved changes to this gallery. Leave without saving?")) return;
+      dirty.delete("gallery");
+      sel = b.dataset.sel; localStorage.setItem("edSel", sel); render();
+    });
+    // Drag galleries to reorder them.
+    (() => {
+      const list = $("gal-list"); let dragged = null;
+      list.addEventListener("dragstart", (e) => { dragged = e.target.closest("[draggable][data-sel]"); if (dragged) e.dataTransfer.setData("text/plain", "g"); });
+      list.addEventListener("dragover", (e) => { const t = e.target.closest("[draggable][data-sel]"); if (!dragged || !t) return; e.preventDefault(); list.querySelectorAll(".drag-over").forEach((x) => x.classList.remove("drag-over")); if (t !== dragged) t.classList.add("drag-over"); });
+      list.addEventListener("dragend", () => { dragged = null; list.querySelectorAll(".drag-over").forEach((x) => x.classList.remove("drag-over")); });
+      list.addEventListener("drop", async (e) => {
+        const t = e.target.closest("[draggable][data-sel]"); if (!dragged || !t || t === dragged) return;
+        e.preventDefault();
+        const items = [...list.querySelectorAll("[draggable][data-sel]")];
+        if (items.indexOf(dragged) < items.indexOf(t)) t.after(dragged); else t.before(dragged);
+        const order = [...list.querySelectorAll("[draggable][data-sel]")].map((x) => +x.dataset.sel);
+        const was = sel === "home" ? null : order.indexOf(+sel);
+        try {
+          await api("/api/order-galleries", { json: { order } });
+          if (was !== null) { sel = String(was); localStorage.setItem("edSel", sel); }
+          await load(); render(); toast("Gallery order saved.");
+        } catch (err) { toast(err.message, true); }
+      });
+    })();
+
+    function renderGallery(g) {
+      const pos = (g.coverPosition || "").toLowerCase();
+      const preset = ["", "top", "center", "bottom"].includes(pos) ? pos : "custom";
+      $("gal-panel").innerHTML = `
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <h2 class="ed-h">${esc(g.title)}</h2>
+          ${g.photos.length || g.comingSoon ? `<a class="btn" href="/${esc(g.slug)}" target="_blank">View gallery &nearr;</a>` : ""}
+        </div>
+        <p class="ed-lede">${g.photos.length || g.comingSoon ? "" : "This gallery is hidden on the site until it has photos (or is marked Coming soon). "}Drag photos to change their order. Hover over a photo to make it the cover (★) or remove it (×).</p>
+        <form class="card" id="gal-form">
+          <div class="grid2">
+            <div class="field"><label for="g-title">Gallery name</label><input type="text" id="g-title" value="${esc(g.title)}" required></div>
+            <div class="field"><label for="g-pos">Which part of the cover shows</label>
+              <select id="g-pos">
+                <option value="">Automatic (middle)</option><option value="top">Top</option><option value="center">Middle</option><option value="bottom">Bottom</option><option value="custom">Custom…</option>
+              </select>
+              <input type="text" id="g-pos-custom" placeholder="e.g. 30% (0% = top, 100% = bottom)" value="${preset === "custom" ? esc(g.coverPosition) : ""}"${preset === "custom" ? "" : " hidden"}>
+            </div>
+          </div>
+          <div class="field"><label for="g-desc">Description</label><textarea id="g-desc" style="min-height:70px">${esc(g.description)}</textarea><span class="hint">Shown under the gallery's name, and in Google results.</span></div>
+          <label class="check"><input type="checkbox" id="g-soon"${g.comingSoon ? " checked" : ""}><span>Show it even with no photos<small>An empty gallery then appears with a grey cover and "Coming soon".</small></span></label>
+          <label class="check"><input type="checkbox" id="g-wide"${g.wide ? " checked" : ""}><span>Full-width box<small>A wide box across the whole row with just the name, like Selected Works.</small></span></label>
+          <div class="savebar"><button class="btn primary" type="submit">Save</button><span class="msg" id="g-msg"></span></div>
+        </form>
+        <h3 class="ed-sub">Photos</h3>
+        <div id="g-photos"></div>
+        <h3 class="ed-sub" style="margin-top:56px">Delete</h3>
+        <button class="btn danger" id="g-delete" type="button">Delete this gallery</button>
+        <span class="msg" style="margin-left:12px">Its photos go to your Mac's Trash.</span>`;
+      $("g-pos").value = preset;
+      $("g-pos").addEventListener("change", () => { $("g-pos-custom").hidden = $("g-pos").value !== "custom"; });
+      const form = $("gal-form");
+      form.addEventListener("input", () => { dirty.add("gallery"); $("g-msg").textContent = "Unsaved changes"; $("g-msg").className = "msg"; });
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const p = $("g-pos").value === "custom" ? $("g-pos-custom").value.trim() : $("g-pos").value;
+        try {
+          await api(`/api/save-gallery?index=${g.index}`, { json: {
+            title: $("g-title").value, description: $("g-desc").value, coverPosition: p,
+            comingSoon: $("g-soon").checked, wide: $("g-wide").checked } });
+          dirty.delete("gallery"); await load(); render(); toast("Saved.");
+        } catch (err) { $("g-msg").textContent = err.message; $("g-msg").className = "msg err"; }
+      });
+      $("g-delete").addEventListener("click", async () => {
+        if (!confirm(`Delete the "${g.title}" gallery from your website?\n\nIts ${g.photos.length} photo${g.photos.length === 1 ? "" : "s"} go to your Mac's Trash, so you can get them back.`)) return;
+        try { await api(`/api/delete-gallery?index=${g.index}`, { method: "POST" }); sel = "home"; await load(); render(); toast(`Deleted "${g.title}".`); }
+        catch (err) { toast(err.message, true); }
+      });
+      photoBox($("g-photos"), { photos: g.photos, cover: g.cover, canCover: true, coverIndex: g.index,
+        upload: `index=${g.index}`, folder: g.folder, orderQuery: `kind=gallery&index=${g.index}` });
+    }
+
+    function renderHome() {
+      const H = S.home;
+      const wanted = (H.coverGalleries || []).map(slugify);
+      $("gal-panel").innerHTML = `
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <h2 class="ed-h">Home page</h2><a class="btn" href="/" target="_blank">View home page &nearr;</a>
+        </div>
+        <p class="ed-lede">Up to 6 photos shown around your logo, in this order (drag to change it). With no photos here, the home page uses the covers of the galleries ticked below, shuffled on each visit.</p>
+        <div id="h-photos"></div>
+        <form class="card" id="home-form" style="margin-top:28px">
+          <div class="field"><span class="lbl">Logo in the middle</span>${imgField("h-sig", H.signature, "logo")}</div>
+          <div class="field"><span class="lbl">When there are no home photos, use the covers of</span>
+            <div class="grid2" style="margin-top:6px">${S.galleries.filter((g) => g.photos.length).map((g) => `
+              <label class="check"><input type="checkbox" value="${esc(g.title)}"${!wanted.length || wanted.includes(g.slug) ? " checked" : ""}><span>${esc(g.title)}</span></label>`).join("")}</div>
+          </div>
+          <div class="savebar"><button class="btn primary" type="submit">Save</button><span class="msg" id="h-msg"></span></div>
+        </form>`;
+      bindImgFields($("home-form"));
+      const form = $("home-form");
+      form.addEventListener("input", () => { dirty.add("gallery"); $("h-msg").textContent = "Unsaved changes"; });
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const home = { ...S.home, signature: $("h-sig").value,
+          coverGalleries: [...form.querySelectorAll(".check input:checked")].map((c) => c.value) };
+        try { await api("/api/save-content?name=home", { json: home }); dirty.delete("gallery"); await load(); render(); toast("Saved."); }
+        catch (err) { $("h-msg").textContent = err.message; $("h-msg").className = "msg err"; }
+      });
+      photoBox($("h-photos"), { photos: S.homePhotos, max: 6, upload: "gallery=_home", folder: "_home", orderQuery: "kind=home" });
+    }
+
+    $("new-gallery").addEventListener("click", async () => {
+      const title = (prompt("Name of the new gallery:") || "").trim();
+      if (!title) return;
+      try {
+        const r = await api(`/api/create-gallery?title=${enc(title)}`, { method: "POST" });
+        sel = String(r.index); localStorage.setItem("edSel", sel);
+        await load(); render(); showTab("galleries");
+        toast(`Made "${title}". Add photos and it appears on the site.`);
+      } catch (err) { toast(err.message, true); }
+    });
+
+    /* ---------- a picture field (logo, portrait...) ---------- */
+    function imgField(id, value, kind) {
+      return `<div class="imgfield" data-img="${id}">
+        <div class="prev" style="background-image:url('${esc(value || "")}')"></div>
+        <input type="hidden" id="${id}" value="${esc(value || "")}">
+        <div class="row"><button class="btn small pick" type="button">Choose picture…</button>
+        <button class="btn small clear" type="button"${value ? "" : " hidden"}>Remove</button></div>
+        <input type="file" accept="image/*,.heic,.heif" hidden></div>`;
+    }
+    function bindImgFields(root) {
+      root.querySelectorAll("[data-img]").forEach((box) => {
+        const hidden = box.querySelector("input[type=hidden]"), file = box.querySelector("input[type=file]");
+        const set = (v) => {
+          hidden.value = v; box.querySelector(".prev").style.backgroundImage = v ? `url('${v}')` : "none";
+          box.querySelector(".clear").hidden = !v; root.dispatchEvent(new Event("input", { bubbles: true }));
+        };
+        box.querySelector(".pick").addEventListener("click", () => file.click());
+        box.querySelector(".clear").addEventListener("click", () => set(""));
+        file.addEventListener("change", async () => {
+          const f = file.files[0]; file.value = ""; if (!f) return;
+          try { set((await api(`/api/upload-image?name=${enc(f.name)}`, { method: "POST", body: f })).path); toast("Picture added. Click Save to keep it."); }
+          catch (err) { toast(err.message, true); }
+        });
+      });
+    }
+
+    /* ---------- Words ---------- */
+    function renderWords() {
+      const s = S.site, a = S.about, c = S.contact;
+      const t = (id, label, v, hint) => `<div class="field"><label for="${id}">${label}</label><input type="text" id="${id}" value="${esc(v)}">${hint ? `<span class="hint">${hint}</span>` : ""}</div>`;
+      const ta = (id, label, v, hint, h) => `<div class="field"><label for="${id}">${label}</label><textarea id="${id}"${h ? ` style="min-height:${h}px"` : ""}>${esc(v)}</textarea>${hint ? `<span class="hint">${hint}</span>` : ""}</div>`;
+      $("words").innerHTML = `
+        <form class="card" data-form="site">
+          <h3 class="ed-sub" style="margin-top:0">Whole site</h3>
+          <div class="grid2">${t("w-name", "Your name", s.name, "In the top bar, browser tab and footer.")}${t("w-tag", "Tagline", s.tagline, "Small text next to your name, e.g. Photography. Can be empty.")}</div>
+          ${ta("w-desc", "Description for Google", s.description, "One or two sentences shown under your site in Google results.", 70)}
+          ${t("w-insta", "Instagram link", s.instagram)}
+          <div class="savebar"><button class="btn primary" type="submit">Save</button><span class="msg"></span></div>
+        </form>
+        <form class="card" data-form="about">
+          <h3 class="ed-sub" style="margin-top:0">About page</h3>
+          <div class="field"><span class="lbl">Your portrait</span>${imgField("a-portrait", a.portrait)}</div>
+          ${t("a-head", "Headline", a.headline, "Big text above your bio. Can be empty.")}
+          ${ta("a-bio", "Bio", a.bio, "Leave an empty line between paragraphs.", 220)}
+          <div class="grid2">${t("a-btn", "Button text", a.buttonText, "The button under your bio that goes to the Contact page. Empty = no button.")}${t("a-awh", "Awards heading", a.awardsHeading)}</div>
+          <div class="savebar"><button class="btn primary" type="submit">Save</button><span class="msg"></span></div>
+        </form>
+        <form class="card" data-form="contact">
+          <h3 class="ed-sub" style="margin-top:0">Contact page</h3>
+          ${t("c-head", "Headline", c.headline)}
+          ${ta("c-intro", "Text under the headline", c.intro, "", 90)}
+          ${ta("c-int", "Choices for “I'm interested in”", (c.interests || []).join("\n"), "One per line. Leave empty to hide this question.", 130)}
+          <div class="grid2">${t("c-btn", "Send button text", c.buttonText)}${t("c-ok", "Message after sending", c.successMessage)}</div>
+          <label class="check"><input type="checkbox" id="c-email"${c.showEmail !== false ? " checked" : ""}><span>Show my email address on the Contact page</span></label>
+          <div class="field"><span class="lbl">Photo on the Contact page</span>${imgField("c-photo", c.photo)}</div>
+          <div class="savebar"><button class="btn primary" type="submit">Save</button><span class="msg"></span></div>
+        </form>`;
+      const v = (id) => $(id).value;
+      const build = {
+        site: () => ({ ...S.site, name: v("w-name").trim(), tagline: v("w-tag").trim(), description: v("w-desc").trim(), instagram: v("w-insta").trim() }),
+        about: () => ({ ...S.about, portrait: v("a-portrait"), headline: v("a-head").trim(), bio: v("a-bio").trim(), buttonText: v("a-btn").trim(), awardsHeading: v("a-awh").trim() }),
+        contact: () => ({ ...S.contact, headline: v("c-head").trim(), intro: v("c-intro").trim(),
+          interests: v("c-int").split("\n").map((x) => x.trim()).filter(Boolean), buttonText: v("c-btn").trim(),
+          successMessage: v("c-ok").trim(), showEmail: $("c-email").checked, photo: v("c-photo") }),
+      };
+      $("words").querySelectorAll("form").forEach((form) => {
+        const name = form.dataset.form, msg = form.querySelector(".msg");
+        bindImgFields(form);
+        form.addEventListener("input", () => { dirty.add(name); msg.textContent = "Unsaved changes"; msg.className = "msg"; });
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (name === "site" && !v("w-name").trim()) { msg.textContent = "Your name can't be empty."; msg.className = "msg err"; return; }
+          try { await api(`/api/save-content?name=${name}`, { json: build[name]() }); dirty.delete(name); await load(); msg.textContent = "Saved."; msg.className = "msg ok"; toast("Saved."); }
+          catch (err) { msg.textContent = err.message; msg.className = "msg err"; }
+        });
+      });
+    }
+
+    /* ---------- Awards ---------- */
+    let awardsDraft = null;
+    function renderAwards() {
+      if (!awardsDraft) awardsDraft = (S.about.awards || []).map((a) => ({ ...a, _oldSlug: slugify(a.title) }));
+      const photosFor = (slug) => (S.awardPhotos.find((x) => x.slug === slug) || { photos: [] }).photos;
+      $("awards").innerHTML = `<form id="aw-form">${awardsDraft.map((a, i) => `
+        <div class="card award-card" data-i="${i}">
+          <div class="head"><strong>${esc(a.title || "New award")}</strong>
+            <div class="row"><button class="btn small" type="button" data-move="-1"${i ? "" : " disabled"}>↑</button>
+            <button class="btn small" type="button" data-move="1"${i < awardsDraft.length - 1 ? "" : " disabled"}>↓</button>
+            <button class="btn small danger" type="button" data-del>Delete</button></div></div>
+          <div class="grid2">
+            <div class="field"><label>Award name</label><input type="text" data-k="title" value="${esc(a.title)}"></div>
+            <div class="field"><label>Year</label><input type="text" data-k="year" value="${esc(a.year)}"></div>
+            <div class="field"><label>Details</label><input type="text" data-k="details" value="${esc(a.details)}" placeholder="e.g. 2x gold key, 5x silver keys"></div>
+            <div class="field"><label>Link to the competition's website</label><input type="url" data-k="link" value="${esc(a.link)}" placeholder="https://…"></div>
+          </div>
+          <div class="field"><span class="lbl">Logo</span>${imgField(`aw-logo-${i}`, a.logo)}</div>
+          <label class="check"><input type="checkbox" data-k="gallery"${a.gallery !== false ? " checked" : ""}><span>Has its own photo page<small>Clicking the logo opens a page with this award's photos.</small></span></label>
+          ${a.gallery !== false && a._oldSlug && a._oldSlug === slugify(a.title) ? `
+          <details class="award-photos" data-slug="${esc(a._oldSlug)}"><summary>Photos (${photosFor(a._oldSlug).length})</summary><div class="aw-ph"></div></details>` :
+          a.gallery !== false ? '<p class="hint" style="color:#777;font-size:.85rem;margin:0 0 16px">Save to add photos to this award.</p>' : ""}
+        </div>`).join("")}
+        <div class="savebar"><button class="btn" type="button" id="aw-add">+ Add award</button><button class="btn primary" type="submit">Save awards</button><span class="msg" id="aw-msg"></span></div>
+      </form>`;
+      const form = $("aw-form");
+      bindImgFields(form);
+      const pull = () => form.querySelectorAll(".award-card").forEach((card) => {
+        const a = awardsDraft[+card.dataset.i];
+        card.querySelectorAll("[data-k]").forEach((inp) => {
+          if (inp.type === "checkbox") { if (inp.checked) delete a.gallery; else a.gallery = false; }
+          else a[inp.dataset.k] = inp.value.trim();
+        });
+        a.logo = card.querySelector("[data-img] input[type=hidden]").value;
+      });
+      form.addEventListener("input", () => { dirty.add("awards"); $("aw-msg").textContent = "Unsaved changes"; $("aw-msg").className = "msg"; });
+      form.addEventListener("click", (e) => {
+        const card = e.target.closest(".award-card");
+        if (e.target.closest("[data-move]") && card) {
+          pull(); const i = +card.dataset.i, j = i + +e.target.closest("[data-move]").dataset.move;
+          [awardsDraft[i], awardsDraft[j]] = [awardsDraft[j], awardsDraft[i]]; dirty.add("awards"); renderAwards(); $("aw-msg").textContent = "Unsaved changes";
+        } else if (e.target.closest("[data-del]") && card) {
+          pull(); const a = awardsDraft[+card.dataset.i];
+          if (!confirm(`Delete "${a.title || "this award"}" from your About page?`)) return;
+          awardsDraft.splice(+card.dataset.i, 1); dirty.add("awards"); renderAwards(); $("aw-msg").textContent = "Unsaved changes";
+        } else if (e.target.id === "aw-add") {
+          pull(); awardsDraft.push({ title: "", details: "", year: "", logo: "", link: "", photos: [] }); dirty.add("awards"); renderAwards();
+          form.querySelector(".award-card:last-of-type input")?.focus();
+        }
+      });
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault(); pull();
+        if (awardsDraft.some((a) => !a.title)) { $("aw-msg").textContent = "Every award needs a name."; $("aw-msg").className = "msg err"; return; }
+        try {
+          await api("/api/save-content?name=about", { json: { ...S.about, awards: awardsDraft } });
+          dirty.delete("awards"); awardsDraft = null; await load(); renderAwards(); toast("Awards saved.");
+        } catch (err) { $("aw-msg").textContent = err.message; $("aw-msg").className = "msg err"; }
+      });
+      form.querySelectorAll("details.award-photos").forEach((d) => {
+        const slug = d.dataset.slug;
+        const draw = () => photoBox(d.querySelector(".aw-ph"), { photos: photosFor(slug), upload: `gallery=${enc("_awards/" + slug)}`,
+          folder: "_awards/" + slug, orderQuery: `kind=award&slug=${enc(slug)}` });
+        d.addEventListener("toggle", () => { if (d.open) draw(); });
+      });
+    }
+
+    /* ---------- Photo sizes ---------- */
+    const DEFAULTS = { galleryColumns: 3, photoGap: 16, galleriesPerRow: 4, coverShape: "tall", wideBoxHeight: 50 };
+    let L = null;
+    function renderSizes() {
+      L = { ...DEFAULTS, ...(S.site.layout || {}) };
+      const slider = (k, label, min, max, unit, hint) => `
+        <div class="slider"><div class="top"><span class="lbl">${label}</span><output id="o-${k}">${L[k]}${unit}</output></div>
+        <input type="range" data-k="${k}" min="${min}" max="${max}" value="${L[k]}" data-unit="${unit}">${hint ? `<span class="hint" style="color:#777;font-size:.8rem">${hint}</span>` : ""}</div>`;
+      $("size-form").innerHTML = `
+        <form class="card" id="sz-form">
+          <h3 class="ed-sub" style="margin-top:0">Inside a gallery</h3>
+          ${slider("galleryColumns", "Photos side by side", 1, 4, "", "Fewer = bigger photos. Phones always show one.")}
+          ${slider("photoGap", "Space between photos", 0, 48, "px")}
+          <h3 class="ed-sub">Galleries page</h3>
+          ${slider("galleriesPerRow", "Covers per row", 2, 5, "", "On big screens. Laptops show at most 3, phones 2.")}
+          <div class="slider"><span class="lbl">Cover shape</span>
+            <div class="seg" style="margin-top:8px">${[["tall", "Tall"], ["square", "Square"], ["wide", "Wide"]].map(([v, l]) =>
+              `<label><input type="radio" name="shape" value="${v}"${L.coverShape === v ? " checked" : ""}><span>${l}</span></label>`).join("")}</div></div>
+          ${slider("wideBoxHeight", "Full-width box height", 20, 100, "%", "Height of the Selected Works box, compared with a cover.")}
+          <div class="savebar"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="sz-reset">Back to original</button><span class="msg" id="sz-msg"></span></div>
+        </form>`;
+      const form = $("sz-form");
+      form.addEventListener("input", (e) => {
+        const r = e.target;
+        if (r.dataset.k) { L[r.dataset.k] = +r.value; $("o-" + r.dataset.k).textContent = r.value + r.dataset.unit; }
+        if (r.name === "shape") L.coverShape = r.value;
+        dirty.add("sizes"); $("sz-msg").textContent = "Unsaved changes"; $("sz-msg").className = "msg";
+        livePreview();
+      });
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try { await api("/api/save-content?name=site", { json: { ...S.site, layout: { ...L } } }); dirty.delete("sizes"); await load(); reloadFrame(); $("sz-msg").textContent = "Saved."; $("sz-msg").className = "msg ok"; toast("Photo sizes saved."); }
+        catch (err) { $("sz-msg").textContent = err.message; $("sz-msg").className = "msg err"; }
+      });
+      $("sz-reset").addEventListener("click", () => { S.site.layout = { ...DEFAULTS }; renderSizes(); dirty.add("sizes"); $("sz-msg").textContent = "Click Save to keep this."; livePreview(); });
+      const pages = [["/galleries", "Galleries page"], ...S.galleries.filter((g) => g.photos.length).map((g) => [`/${g.slug}`, g.title])];
+      const cur = $("frame-page").value;
+      $("frame-page").innerHTML = pages.map(([u, t]) => `<option value="${esc(u)}">${esc(t)}</option>`).join("");
+      if (pages.some(([u]) => u === cur)) $("frame-page").value = cur;
+    }
+    // The preview shows the sizes before they're saved: the Website Editor
+    // hands them to the preview page, which uses them instead of the saved ones.
+    let previewTimer;
+    function livePreview() {
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(() => { sessionStorage.setItem("editorLayout", JSON.stringify(L)); reloadFrame(); }, 250);
+    }
+    function reloadFrame() {
+      if (!dirty.has("sizes")) sessionStorage.removeItem("editorLayout");
+      $("frame").src = $("frame-page").value + "?editor=" + Date.now();
+    }
+    $("frame-page").addEventListener("change", reloadFrame);
+
+    /* ---------- Publish ---------- */
+    $("publish").addEventListener("click", async () => {
+      if (dirty.size && !confirm("Some changes aren't saved yet, so they won't be published. Publish anyway?")) return;
+      const b = $("publish"); b.disabled = true; b.textContent = "Publishing…";
+      try { const r = await api("/api/publish", { method: "POST" }); toast(r.message); }
+      catch (err) { toast(err.message, true); }
+      b.disabled = false; b.textContent = "Publish to website";
+      await load();
+    });
+    window.addEventListener("beforeunload", (e) => { if (dirty.size) { e.preventDefault(); e.returnValue = ""; } });
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("drop", (e) => e.preventDefault());
+
+    load().then(() => {
+      render(); renderWords(); renderAwards(); renderSizes();
+      showTab(localStorage.getItem("edTab") || "galleries");
+    }).catch(() => {
+      document.body.innerHTML = `<div class="offline"><h1 style="font-family:var(--font-display);font-weight:500;color:var(--text)">Website Editor</h1>
+        <p>The editor only works on your Mac. Double-click <strong>Edit Website.command</strong> in your website folder to open it.</p></div>`;
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -57,13 +57,28 @@ def unique_path(folder, filename):
     return path
 
 
-def publish():
-    """Commit the photo changes and push them to GitHub (the live site)."""
+GIT = next((g for g in ("/Applications/GitHub Desktop.app/Contents/Resources/app/git/bin/git",
+                        "/opt/homebrew/bin/git", "/usr/local/bin/git") if os.path.exists(g)), "git")
+
+
+def git(*a):
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0")  # fail fast instead of waiting for a login prompt
-    run = lambda *a: subprocess.run(["git", *a], cwd=ROOT, env=env, capture_output=True, text=True, timeout=180)
+    return subprocess.run([GIT, *a], cwd=ROOT, env=env, capture_output=True, text=True, timeout=180)
+
+
+def unpublished():
+    """How many saved changes aren't on the live site yet."""
+    changed = git("status", "--porcelain", "--", "content", "images", "photos").stdout.strip()
+    ahead = git("rev-list", "--count", "@{u}..HEAD").stdout.strip()
+    return {"changed": bool(changed), "ahead": int(ahead) if ahead.isdigit() else 0}
+
+
+def publish():
+    """Commit the changes and push them to GitHub (the live site)."""
+    run = git
     run("add", "-A", "--", "content", "images", "photos")
     if run("diff", "--cached", "--quiet").returncode != 0:
-        c = run("commit", "-m", "Update photos (Add Photos page)")
+        c = run("commit", "-m", "Update website (Website Editor)")
         if c.returncode != 0:
             return False, "Couldn't save the changes: " + (c.stderr or c.stdout).strip()
     ahead = run("rev-list", "--count", "@{u}..HEAD").stdout.strip()
@@ -71,9 +86,9 @@ def publish():
         return True, "Everything is already on the live site."
     p = run("push")
     if p.returncode != 0:
-        return False, ("Your changes are saved on this Mac, but couldn't be sent to GitHub "
-                       "(it needs you to sign in). Open GitHub Desktop and click Push origin.\n\n"
-                       + p.stderr.strip())
+        subprocess.run(["open", "-a", "GitHub Desktop", ROOT])
+        return True, ("Almost done: GitHub Desktop just opened. Click \"Push origin\" at the top "
+                      "and your changes go live a minute or two later.")
     return True, "Published! The live site updates in a minute or two."
 
 
@@ -93,6 +108,123 @@ def built_page(path):
     return 404, pages["404.html"]
 
 
+# ---------- Website Editor ----------
+CONTENT = {n: os.path.join(ROOT, "content", n + ".json") for n in ("site", "home", "about", "contact", "galleries")}
+
+
+def read_json(name):
+    with open(CONTENT[name], encoding="utf-8") as f:
+        return json.load(f)
+
+
+def write_json(name, data):
+    text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    tmp = CONTENT[name] + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(tmp, CONTENT[name])
+
+
+def write_info(folder, title, description, cover_position=""):
+    lines = ["# Gallery settings (all optional). Lines starting with # are ignored.",
+             f"title: {title}", f"description: {description}"]
+    if cover_position:
+        lines.append(f"cover position: {cover_position}")
+    with open(os.path.join(folder, "_info.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def photo_list(folder_name, order):
+    """The photos in a photos/ folder, in the order the site shows them."""
+    folder = os.path.join(up.PHOTOS_DIR, folder_name)
+    files = up.originals_in(folder) if os.path.isdir(folder) else []
+    by_web = {}
+    used = set()
+    for f in files:
+        out = up.web_name(f)
+        if out in used:
+            out = up.slugify(f) + ".jpg"
+        used.add(out)
+        by_web[f"{up.WEB_URL}/{folder_name}/{out}"] = f
+    ordered = [p for p in order or [] if p in by_web] + [p for p in by_web if p not in (order or [])]
+    return [{"file": by_web[p], "web": p, "thumb": p.replace(up.WEB_URL + "/", up.SMALL_URL + "/", 1),
+             "broken": not os.path.exists(os.path.join(ROOT, p))} for p in ordered]
+
+
+def editor_state():
+    gal = read_json("galleries")
+    home, about = read_json("home"), read_json("about")
+    galleries = []
+    for i, g in enumerate(gal.get("galleries") or []):
+        folder = g.get("folder") or ""
+        info = up.read_info(os.path.join(up.PHOTOS_DIR, folder)) if folder else {}
+        galleries.append({
+            "index": i, "folder": folder, "title": g.get("title", ""), "slug": up.slugify(g.get("title", "")),
+            "description": g.get("description", ""), "comingSoon": bool(g.get("comingSoon")), "wide": bool(g.get("wide")),
+            "coverPosition": g.get("coverPosition") or info.get("cover position", ""), "cover": g.get("cover", ""),
+            "photos": photo_list(folder, g.get("photos")) if folder else []})
+    awards = []
+    for a in about.get("awards") or []:
+        slug = up.slugify(a.get("title", ""))
+        awards.append({"slug": slug, "photos": photo_list(f"{up.AWARDS_DIR}/{slug}", a.get("photos")) if slug else []})
+    return {"site": read_json("site"), "home": home, "about": about, "contact": read_json("contact"),
+            "galleries": galleries, "homePhotos": photo_list("_home", home.get("photos")),
+            "awardPhotos": awards, "publish": unpublished()}
+
+
+def find_gallery(data, index):
+    gals = data.get("galleries") or []
+    i = int(index)
+    if not 0 <= i < len(gals):
+        raise ValueError("That gallery doesn't exist any more. Reload the page.")
+    return gals[i]
+
+
+def save_gallery(index, body):
+    data = read_json("galleries")
+    g = find_gallery(data, index)
+    title = (body.get("title") or "").strip()
+    if not title:
+        raise ValueError("A gallery needs a name.")
+    slug = up.slugify(title)
+    if slug in build.RESERVED:
+        raise ValueError(f'"{title}" can\'t be used as a gallery name: that address is already part of the site.')
+    if any(up.slugify(o.get("title", "")) == slug for o in data["galleries"] if o is not g):
+        raise ValueError(f'There\'s already a gallery called "{title}".')
+    g["title"] = title
+    g["description"] = (body.get("description") or "").strip()
+    for key in ("comingSoon", "wide"):
+        if body.get(key):
+            g[key] = True
+        else:
+            g.pop(key, None)
+    pos = (body.get("coverPosition") or "").strip()
+    if pos:
+        g["coverPosition"] = pos
+    else:
+        g.pop("coverPosition", None)
+    if g.get("folder") and os.path.isdir(os.path.join(up.PHOTOS_DIR, g["folder"])):
+        write_info(os.path.join(up.PHOTOS_DIR, g["folder"]), title, g["description"], pos)
+    write_json("galleries", data)
+
+
+def ensure_folder(index):
+    """Every gallery gets a photos/ folder the first time photos are added."""
+    data = read_json("galleries")
+    g = find_gallery(data, index)
+    if g.get("folder") and os.path.isdir(os.path.join(up.PHOTOS_DIR, g["folder"])):
+        return g["folder"]
+    name = up.slugify(g.get("title", "")) or "gallery"
+    base, n = name, 2
+    while os.path.exists(os.path.join(up.PHOTOS_DIR, name)) and name != g.get("folder"):
+        name, n = f"{base}-{n}", n + 1
+    os.makedirs(os.path.join(up.PHOTOS_DIR, name), exist_ok=True)
+    write_info(os.path.join(up.PHOTOS_DIR, name), g["title"], g.get("description", ""), g.get("coverPosition", ""))
+    g["folder"] = name
+    write_json("galleries", data)
+    return name
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         path = urllib.parse.urlparse(self.path).path
@@ -110,6 +242,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if path == "/api/state":
+            with LOCK:
+                sync()
+                return self.reply(200, editor_state())
         if path == "/api/galleries":
             with LOCK:
                 sync()
@@ -124,12 +260,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if origin and not re.match(r"^http://(localhost|127\.0\.0\.1)(:\d+)?$", origin):
             return self.reply(403, {"error": "Not allowed."})
         try:
+            if url.path == "/api/upload-image":
+                return self.reply(200, self.act_upload_image(q))
             if url.path == "/api/upload":
                 return self.upload(q)
             if url.path == "/api/remove":
                 return self.remove(q)
             if url.path == "/api/new-gallery":
                 return self.new_gallery(q)
+            if url.path.startswith("/api/") and url.path[5:] in EDITOR_ACTIONS:
+                with LOCK:
+                    out = EDITOR_ACTIONS[url.path[5:]](self, q)
+                return self.reply(200, out or {"ok": True})
             if url.path == "/api/publish":
                 with LOCK:
                     ok, msg = publish()
@@ -139,11 +281,138 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.reply(404, {"error": "Unknown action."})
 
     def folder_from(self, q):
+        if q.get("index", "") != "":
+            with LOCK:
+                q["gallery"] = ensure_folder(q["index"])
         name = q.get("gallery", "")
+        if name.startswith(up.AWARDS_DIR + "/"):
+            ok = FOLDER_RE.match(name[len(up.AWARDS_DIR) + 1:] or "-")
+            if ok:
+                os.makedirs(os.path.join(up.PHOTOS_DIR, name), exist_ok=True)
+        else:
+            ok = FOLDER_RE.match(name.lstrip("_"))
         folder = os.path.join(up.PHOTOS_DIR, name)
-        if not FOLDER_RE.match(name.lstrip("_")) or not os.path.isdir(folder):
+        if not ok or not os.path.isdir(folder):
             raise ValueError("That gallery doesn't exist.")
         return folder
+
+    def body_json(self):
+        length = int(self.headers.get("Content-Length") or 0)
+        return json.loads(self.rfile.read(length) or b"{}")
+
+    # --- Website Editor actions (each runs with the lock held) ---
+    def act_save_content(self, q):
+        name = q.get("name")
+        if name not in ("site", "home", "about", "contact"):
+            raise ValueError("Unknown page.")
+        data = self.body_json()
+        if not isinstance(data, dict):
+            raise ValueError("Nothing to save.")
+        if name == "about":
+            # Renamed awards keep their photos: move the award's folder too.
+            for a in data.get("awards") or []:
+                old, new = a.pop("_oldSlug", ""), up.slugify(a.get("title", ""))
+                src = os.path.join(up.PHOTOS_DIR, up.AWARDS_DIR, old)
+                dst = os.path.join(up.PHOTOS_DIR, up.AWARDS_DIR, new)
+                if old and new and old != new and os.path.isdir(src) and not os.path.exists(dst):
+                    os.rename(src, dst)
+        write_json(name, data)
+        sync()
+
+    def act_save_gallery(self, q):
+        save_gallery(q.get("index", "-1"), self.body_json())
+        sync()
+
+    def act_order_galleries(self, q):
+        order = [int(i) for i in self.body_json().get("order") or []]
+        data = read_json("galleries")
+        gals = data.get("galleries") or []
+        if sorted(order) != list(range(len(gals))):
+            raise ValueError("The gallery list changed. Reload the page and try again.")
+        data["galleries"] = [gals[i] for i in order]
+        write_json("galleries", data)
+
+    def act_order_photos(self, q):
+        order = self.body_json().get("order") or []
+        kind = q.get("kind")
+        if kind == "gallery":
+            data = read_json("galleries")
+            g = find_gallery(data, q.get("index", "-1"))
+            g["photos"] = order + [p for p in g.get("photos") or [] if p not in order]
+            write_json("galleries", data)
+        elif kind == "home":
+            home = read_json("home")
+            home["photos"] = order[:6]
+            write_json("home", home)
+        elif kind == "award":
+            about = read_json("about")
+            for a in about.get("awards") or []:
+                if up.slugify(a.get("title", "")) == q.get("slug"):
+                    a["photos"] = order + [p for p in a.get("photos") or [] if p not in order]
+            write_json("about", about)
+        sync()
+
+    def act_set_cover(self, q):
+        data = read_json("galleries")
+        g = find_gallery(data, q.get("index", "-1"))
+        web = self.body_json().get("web", "")
+        if web not in (g.get("photos") or []):
+            raise ValueError("That photo isn't in this gallery.")
+        g["cover"], g["coverFixed"] = web, True
+        write_json("galleries", data)
+
+    def act_new_gallery(self, q):
+        title = (q.get("title") or "").strip()
+        slug = up.slugify(title)
+        if not slug:
+            raise ValueError("Give the gallery a name.")
+        if slug in build.RESERVED:
+            raise ValueError(f'"{title}" can\'t be used as a gallery name: that address is already part of the site.')
+        data = read_json("galleries")
+        if any(up.slugify(g.get("title", "")) == slug for g in data["galleries"]):
+            raise ValueError(f'There\'s already a gallery called "{title}".')
+        data["galleries"].append({"title": title, "description": "", "cover": "", "photos": []})
+        write_json("galleries", data)
+        folder = ensure_folder(len(data["galleries"]) - 1)
+        return {"index": len(data["galleries"]) - 1, "folder": folder}
+
+    def act_delete_gallery(self, q):
+        data = read_json("galleries")
+        g = find_gallery(data, q.get("index", "-1"))
+        if g.get("folder") and os.path.isdir(os.path.join(up.PHOTOS_DIR, g["folder"])):
+            up.to_trash(os.path.join(up.PHOTOS_DIR, g["folder"]))  # the originals go to the Trash
+        data["galleries"].remove(g)
+        write_json("galleries", data)
+        sync()
+
+    def act_upload_image(self, q):
+        """A single picture for the site itself: a logo, your portrait..."""
+        filename = os.path.basename(q.get("name", "")).strip()
+        ext = os.path.splitext(filename)[1].lower()
+        if ext not in up.IMAGE_EXTS:
+            raise ValueError(f"{filename or 'That file'} isn't a picture this site can use.")
+        length = int(self.headers.get("Content-Length") or 0)
+        data = self.rfile.read(length)
+        os.makedirs(os.path.join(ROOT, "images", "uploads"), exist_ok=True)
+        base = up.slugify(os.path.splitext(filename)[0]) or "picture"
+        keep = ext in (".png", ".gif", ".webp")  # may have see-through parts: keep as they are
+        out_ext = ext if keep else ".jpg"
+        rel, n = f"images/uploads/{base}{out_ext}", 2
+        while os.path.exists(os.path.join(ROOT, rel)):
+            rel, n = f"images/uploads/{base}-{n}{out_ext}", n + 1
+        dst = os.path.join(ROOT, rel)
+        if keep:
+            with open(dst, "wb") as f:
+                f.write(data)
+        else:
+            tmp = dst + ".upload" + ext
+            with open(tmp, "wb") as f:
+                f.write(data)
+            ok = up.resize(tmp, dst, 2000, 85)
+            os.remove(tmp)
+            if not ok:
+                raise ValueError(f"Couldn't read {filename}.")
+        return {"path": rel}
 
     def upload(self, q):
         folder = self.folder_from(q)
@@ -196,7 +465,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+EDITOR_ACTIONS = {
+    "save-content": Handler.act_save_content, "save-gallery": Handler.act_save_gallery,
+    "order-galleries": Handler.act_order_galleries, "order-photos": Handler.act_order_photos,
+    "set-cover": Handler.act_set_cover, "create-gallery": Handler.act_new_gallery,
+    "delete-gallery": Handler.act_delete_gallery,
+}
+# Uploading a picture reads the request itself, outside the lock.
 port = int(os.environ.get("PORT", "8765"))
 print(f"Previewing your website at http://localhost:{port}")
-print(f"Add photos at http://localhost:{port}/add-photos.html")
+print(f"Edit your website at http://localhost:{port}/editor.html")
 http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

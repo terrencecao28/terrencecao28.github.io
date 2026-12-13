@@ -1,7 +1,9 @@
 HOW TO ADD PHOTOS
 
-EASIEST: double-click "Add Photos.command" in the website folder. Drag photos
-onto the page that opens, then click "Publish to website".
+EASIEST: double-click "Edit Website.command" in the website folder. In the
+Website Editor that opens you can add, remove and reorder photos, make
+galleries, change all the words and the photo sizes, then click
+"Publish to website".
 
 Or do it by hand:
 

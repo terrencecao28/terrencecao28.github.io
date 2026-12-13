@@ -23,7 +23,8 @@
         "images/gallery/selected-works/toparchitecture2-copy-2.jpg"
       ],
       "comingSoon": true,
-      "wide": true
+      "wide": true,
+      "folder": "selected-works"
     },
     {
       "title": "Industrial",
@@ -42,7 +43,8 @@
         "images/gallery/industrial/untitled-film-stills-2-copy.jpg",
         "images/gallery/industrial/urbanlandscape3-copy.jpg",
         "images/gallery/industrial/urbanlandscape5-copy.jpg"
-      ]
+      ],
+      "folder": "industrial"
     },
     {
       "title": "Golden",
@@ -59,7 +61,8 @@
         "images/gallery/golden/img-3496.jpg",
         "images/gallery/golden/landscape1-copy.jpg",
         "images/gallery/golden/siena44-copy.jpg"
-      ]
+      ],
+      "folder": "golden"
     },
     {
       "title": "Antarctic",
@@ -81,7 +84,8 @@
         "images/gallery/antarctic/penguin48-copy.jpg",
         "images/gallery/antarctic/screenshot-2026-11-17-at-9-06-59-pm.jpg",
         "images/gallery/antarctic/seal11-copy.jpg"
-      ]
+      ],
+      "folder": "antarctic"
     },
     {
       "title": "Tangible",
@@ -99,7 +103,8 @@
         "images/gallery/stills/flora2-copy.jpg",
         "images/gallery/stills/flora3-copy.jpg",
         "images/gallery/stills/studio-emulation1-copy.jpg"
-      ]
+      ],
+      "folder": "stills"
     },
     {
       "title": "Shapes",
@@ -117,7 +122,8 @@
         "images/gallery/shapes/img-3499.jpg",
         "images/gallery/shapes/top-program2-copy.jpg",
         "images/gallery/shapes/toparchitecture2-copy.jpg"
-      ]
+      ],
+      "folder": "shapes"
     },
     {
       "title": "Vistas",
@@ -140,7 +146,8 @@
         "images/gallery/landscape/swiss3.jpg",
         "images/gallery/landscape/swiss4.jpg",
         "images/gallery/landscape/tuscan-landscape5-copy.jpg"
-      ]
+      ],
+      "folder": "landscape"
     },
     {
       "title": "Presence",
@@ -162,7 +169,8 @@
         "images/gallery/people/topportrait-copy.jpg",
         "images/gallery/people/victoria3.jpg",
         "images/gallery/people/zakiyah25-copy.jpg"
-      ]
+      ],
+      "folder": "people"
     },
     {
       "title": "Fleeting",
@@ -182,7 +190,8 @@
         "images/gallery/street/siena38-copy.jpg",
         "images/gallery/street/siena40-copy.jpg",
         "images/gallery/street/siena45-copy.jpg"
-      ]
+      ],
+      "folder": "street"
     },
     {
       "title": "Action",
@@ -199,7 +208,8 @@
         "images/gallery/action/football-15-copy-2.jpg",
         "images/gallery/action/jv6-copy-2.jpg"
       ],
-      "coverPosition": "bottom"
+      "coverPosition": "bottom",
+      "folder": "action"
     },
     {
       "title": "Film",
@@ -214,7 +224,8 @@
         "images/gallery/film/screenshot-2026-12-09-at-7-58-22-am.jpg",
         "images/gallery/film/screenshot-2026-12-09-at-7-59-05-am.jpg",
         "images/gallery/film/screenshot-2026-12-09-at-7-59-39-am.jpg"
-      ]
+      ],
+      "folder": "film"
     },
     {
       "title": "Young Arts",

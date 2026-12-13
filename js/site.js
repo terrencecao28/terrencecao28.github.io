@@ -37,6 +37,24 @@
   // Width and height of each photo (from galleries.json), and a smaller copy
   // of it for the grids, so pages can be laid out and shown quickly.
   let SIZES = {};
+  // Photo sizes chosen in the Website Editor (content/site.json "layout").
+  let LAYOUT = {};
+  function applyLayout(L) {
+    LAYOUT = L || {};
+    // In the Website Editor's preview: sizes being tried out, not yet saved.
+    try {
+      const trying = /[?&]editor=/.test(location.search) && sessionStorage.getItem("editorLayout");
+      if (trying) LAYOUT = JSON.parse(trying);
+    } catch (e) { /* no preview sizes */ }
+    const shapes = { tall: [4, 5], square: [1, 1], wide: [3, 2] };
+    const [w, h] = shapes[LAYOUT.coverShape] || shapes.tall;
+    const css = document.documentElement.style;
+    css.setProperty("--per-row", LAYOUT.galleriesPerRow || 4);
+    css.setProperty("--cover-ratio", `${w} / ${h}`);
+    css.setProperty("--cover-h", h / w);
+    css.setProperty("--wide-frac", (LAYOUT.wideBoxHeight ?? 50) / 100);
+    css.setProperty("--photo-gap", (LAYOUT.photoGap ?? 16) + "px");
+  }
   const small = (p) => {
     const src = img(p);
     return SIZES[src] && src.startsWith("images/gallery/") ? "images/small/" + src.slice(15) : src;
@@ -377,7 +395,10 @@
   // known from its shape, so this is worked out before any photo downloads.
   function balanceColumns(wall, ratios) {
     const tiles = [...wall.children];
-    const GAP = 16, MIN_COL = 320, MAX_COLS = 3;
+    const GAP = LAYOUT.photoGap ?? 16, MAX_COLS = Math.max(1, LAYOUT.galleryColumns || 3);
+    const MIN_COL = MAX_COLS >= 4 ? 220 : 320;
+    // One photo per row: keep it from getting bigger than a screen.
+    if (MAX_COLS === 1) Object.assign(wall.style, { maxWidth: "1100px", marginLeft: "auto", marginRight: "auto" });
     let lastCount = 0;
 
     const arrange = () => {
@@ -1105,6 +1126,7 @@
       // A gallery with no photos yet stays hidden, unless it's marked "coming soon".
       .filter((g) => g.photos.length || g.comingSoon);
 
+    applyLayout(SITE.layout);
     renderChrome(SITE);
     if (page === "home") renderHome(SITE, data.home || {}, GALLERIES);
     if (page === "galleries") renderGalleries(GALLERIES);
