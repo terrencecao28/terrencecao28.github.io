@@ -7,8 +7,9 @@ you never need to run it. It:
   - writes each page's text and photos into the page itself, so it shows
     straight away and Google can read it
   - makes the sitemap for Google and the "page not found" page
-  - publishes only the website itself, never the private tools (the Add
-    Photos page, the scripts, your original photos)
+  - publishes only the website itself, never the private tools (the
+    scripts, your original photos); the Website Editor goes online at /edit,
+    where it only works for someone with your GitHub key
 
 The preview (preview.command) uses this same file, so what you see there is
 what goes online."""
@@ -29,7 +30,7 @@ SITE_URL = "https://terrencecaophoto.com"
 PUBLIC = ["css", "js", "images", "content", "robots.txt", "CNAME"]
 # Addresses a gallery can't use, because the site already uses them.
 RESERVED = {"index", "galleries", "gallery", "about", "contact", "award", "awards", "404",
-            "css", "js", "images", "content", "sitemap", "robots", "photos", "add-photos"}
+            "css", "js", "images", "content", "sitemap", "robots", "photos", "add-photos", "edit", "editor"}
 PAGE_FILES = {
     "home": ["home", "galleries"],
     "galleries": ["galleries"],
@@ -270,6 +271,9 @@ class Site:
                       f'<script>var s=new URLSearchParams(location.search).get("{q}");'
                       f'location.replace(s?"{base}"+encodeURIComponent(s):"{fallback}")</script>'
                       f'<a href="{fallback}">Continue</a>')
+
+        # The Website Editor, online (it needs your GitHub key to change anything).
+        P["edit.html"] = read("editor.html")
 
         urls = ["/", "/galleries"] + [f'/{g["slug"]}' for g in self.GALLERIES if g["photos"]] + \
                ["/about"] + [f'/awards/{a["slug"]}' for a in self.AWARDS if a["photos"]] + ["/contact"]

@@ -76,6 +76,7 @@ def unpublished():
 def publish():
     """Commit the changes and push them to GitHub (the live site)."""
     run = git
+    run("pull", "--ff-only", "--autostash", "--quiet")  # anything changed online meanwhile
     run("add", "-A", "--", "content", "images", "photos")
     if run("diff", "--cached", "--quiet").returncode != 0:
         c = run("commit", "-m", "Update website (Website Editor)")
@@ -146,6 +147,10 @@ def photo_list(folder_name, order):
             out = up.slugify(f) + ".jpg"
         used.add(out)
         by_web[f"{up.WEB_URL}/{folder_name}/{out}"] = f
+    # Photos added in the online editor have no original here, only web copies.
+    for p in order or []:
+        if up.is_online(p) and p.startswith(f"{up.WEB_URL}/{folder_name}/online/"):
+            by_web[p] = "online/" + os.path.basename(p)
     ordered = [p for p in order or [] if p in by_web] + [p for p in by_web if p not in (order or [])]
     return [{"file": by_web[p], "web": p, "thumb": p.replace(up.WEB_URL + "/", up.SMALL_URL + "/", 1),
              "broken": not os.path.exists(os.path.join(ROOT, p))} for p in ordered]
@@ -165,8 +170,8 @@ def editor_state():
             "photos": photo_list(folder, g.get("photos")) if folder else []})
     awards = []
     for a in about.get("awards") or []:
-        slug = up.slugify(a.get("title", ""))
-        awards.append({"slug": slug, "photos": photo_list(f"{up.AWARDS_DIR}/{slug}", a.get("photos")) if slug else []})
+        folder = a.get("folder") or up.slugify(a.get("title", ""))
+        awards.append({"folder": folder, "photos": photo_list(f"{up.AWARDS_DIR}/{folder}", a.get("photos")) if folder else []})
     return {"site": read_json("site"), "home": home, "about": about, "contact": read_json("contact"),
             "galleries": galleries, "homePhotos": photo_list("_home", home.get("photos")),
             "awardPhotos": awards, "publish": unpublished()}
@@ -309,13 +314,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if not isinstance(data, dict):
             raise ValueError("Nothing to save.")
         if name == "about":
-            # Renamed awards keep their photos: move the award's folder too.
             for a in data.get("awards") or []:
-                old, new = a.pop("_oldSlug", ""), up.slugify(a.get("title", ""))
-                src = os.path.join(up.PHOTOS_DIR, up.AWARDS_DIR, old)
-                dst = os.path.join(up.PHOTOS_DIR, up.AWARDS_DIR, new)
-                if old and new and old != new and os.path.isdir(src) and not os.path.exists(dst):
-                    os.rename(src, dst)
+                a.pop("_oldSlug", None)  # (each award keeps its own photos folder, even when renamed)
         write_json(name, data)
         sync()
 
@@ -347,7 +347,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         elif kind == "award":
             about = read_json("about")
             for a in about.get("awards") or []:
-                if up.slugify(a.get("title", "")) == q.get("slug"):
+                if (a.get("folder") or up.slugify(a.get("title", ""))) == q.get("folder"):
                     a["photos"] = order + [p for p in a.get("photos") or [] if p not in order]
             write_json("about", about)
         sync()
@@ -430,6 +430,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def remove(self, q):
         folder = self.folder_from(q)
+        if q.get("file", "").startswith("online/"):
+            # A photo added online: only its website copies exist.
+            name = os.path.basename(q["file"])
+            rel = os.path.relpath(folder, up.PHOTOS_DIR)
+            found = False
+            for base in (up.WEB_DIR, up.SMALL_DIR):
+                path = os.path.join(base, rel, "online", name)
+                if os.path.isfile(path):
+                    with LOCK:
+                        up.to_trash(path)
+                    found = True
+            if not found:
+                return self.reply(404, {"error": "That photo isn't there any more."})
+            with LOCK:
+                sync()
+            return self.reply(200, {"removed": name})
         filename = os.path.basename(q.get("file", ""))
         path = os.path.join(folder, filename)
         if not filename or not os.path.isfile(path):
@@ -472,6 +488,19 @@ EDITOR_ACTIONS = {
     "delete-gallery": Handler.act_delete_gallery,
 }
 # Uploading a picture reads the request itself, outside the lock.
+def get_latest():
+    """Changes made in the online editor (terrencecaophoto.com/edit) are on
+    GitHub: bring them here first, so both editors work on the same site."""
+    if git("rev-parse", "--is-inside-work-tree").returncode != 0:
+        return
+    r = git("pull", "--ff-only", "--autostash", "--quiet")
+    if r.returncode == 0:
+        print("Your website is up to date with the online editor.")
+    else:
+        print("Couldn't get the latest changes from GitHub (open GitHub Desktop and click Fetch origin, then Pull origin).")
+
+
+get_latest()
 port = int(os.environ.get("PORT", "8765"))
 print(f"Previewing your website at http://localhost:{port}")
 print(f"Edit your website at http://localhost:{port}/editor.html")

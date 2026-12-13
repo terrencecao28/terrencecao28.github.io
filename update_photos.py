@@ -207,17 +207,38 @@ def sync_folder(name):
         web_folder = os.path.join(base, name)
         if os.path.isdir(web_folder):
             for f in os.listdir(web_folder):
-                if f not in used and not f.startswith("."):
+                if f not in used and not f.startswith(".") and f != "online":
                     to_trash(os.path.join(web_folder, f))
     cover = f"{WEB_URL}/{name}/{web_name(first)}" if first else None
     return paths, (cover if cover in paths else None)
 
 
+def is_online(p):
+    """A photo added in the online editor (terrencecaophoto.com/edit). Only
+    its website copies exist, in an online/ folder; there's no original here."""
+    return isinstance(p, str) and "/online/" in p and os.path.exists(os.path.join(ROOT, p))
+
+
 def keep_order(current, folder_photos, ours):
     """The folder's photos, in the order already saved (set in the Website
-    Editor), with any new photos added at the end in filename order."""
-    kept = [p for p in current or [] if isinstance(p, str) and p.startswith(ours) and p in folder_photos]
+    Editor), with any new photos added at the end in filename order. Photos
+    added in the online editor keep their place."""
+    kept = [p for p in current or [] if isinstance(p, str) and p.startswith(ours)
+            and (p in folder_photos or is_online(p))]
     return kept + [p for p in folder_photos if p not in kept]
+
+
+def apply_removed(name, entry):
+    """Photos removed in the online editor: their originals here go to the
+    Trash too, so they don't come back."""
+    removed = entry.pop("removed", None) or []
+    folder = os.path.join(PHOTOS_DIR, name)
+    if not removed or not os.path.isdir(folder):
+        return
+    for f in originals_in(folder):
+        if f"{WEB_URL}/{name}/{web_name(f)}" in removed or f"{WEB_URL}/{name}/{slugify(f)}.jpg" in removed:
+            to_trash(os.path.join(folder, f))
+            say(f"  Removed {name}/{f} (removed online)")
 
 
 def read_info(folder):
@@ -257,14 +278,23 @@ def sync_galleries():
     data = json.loads(before)
     galleries = data.setdefault("galleries", [])
 
+    # Galleries deleted in the online editor: their folders go to the Trash.
+    for name in data.pop("deletedFolders", None) or []:
+        if name and not name.startswith((".", "_")) and os.path.isdir(os.path.join(PHOTOS_DIR, name)):
+            to_trash(os.path.join(PHOTOS_DIR, name))
+            say(f"  Removed the {name} folder (gallery deleted online)")
+
     for name in sorted(os.listdir(PHOTOS_DIR)):
         folder = os.path.join(PHOTOS_DIR, name)
         if not os.path.isdir(folder) or name.startswith((".", "_")):
             continue
         info = read_info(folder)
         title = info.get("title") or name.replace("-", " ").replace("_", " ").title()
+        gallery = next((g for g in galleries if g.get("folder") == name), None)
+        if gallery:
+            apply_removed(name, gallery)
         folder_photos, first_cover = sync_folder(name)
-        gallery = next((g for g in galleries if g.get("folder") == name), None) or \
+        gallery = gallery or \
             next((g for g in galleries if not g.get("folder")
                   and slugify(g.get("title", "")) in (slugify(title), slugify(name))), None)
         if gallery is None:
@@ -306,7 +336,7 @@ def sync_galleries():
                 if not os.path.isdir(os.path.join(PHOTOS_DIR, name)) and os.path.isdir(os.path.join(base, name)):
                     to_trash(os.path.join(base, name))
 
-    data["sizes"] = {k: SIZES[k] for k in sorted(SEEN) if k in SIZES}
+    data["sizes"] = {k: SIZES[k] for k in sorted(SIZES) if k in SEEN or is_online(k)}
 
     if save_if_changed(GALLERIES_FILE, data, before):
         for g in galleries:
@@ -321,9 +351,11 @@ def sync_home():
         before = f.read()
     home = json.loads(before)
     photos = home.get("photos") or []
+    apply_removed("_home", home)
     files = sync_folder("_home")[0] if os.path.isdir(home_dir) else []
-    if files:
-        home["photos"] = keep_order(photos, files, (f"{WEB_URL}/_home/",))[:6]
+    kept = keep_order(photos, files, (f"{WEB_URL}/_home/",))
+    if kept:
+        home["photos"] = kept[:6]
     elif photos and all(isinstance(p, str) and p.startswith((f"{WEB_URL}/_home/", "photos/_home/")) for p in photos):
         home["photos"] = []  # folder emptied: go back to the gallery cover photos
     if save_if_changed(HOME_FILE, home, before):
@@ -342,12 +374,15 @@ def sync_awards():
     os.makedirs(awards_root, exist_ok=True)
     wanted = set()
     for award in about.get("awards") or []:
-        name = slugify(award.get("title", ""))
+        # Each award keeps its folder even if it's renamed.
+        name = award.get("folder") or slugify(award.get("title", ""))
         if not name or award.get("gallery") is False:
             continue
+        award["folder"] = name
         wanted.add(name)
         rel = f"{AWARDS_DIR}/{name}"
         os.makedirs(os.path.join(PHOTOS_DIR, rel), exist_ok=True)
+        apply_removed(rel, award)
         folder_photos, _ = sync_folder(rel)
         ours = (f"{WEB_URL}/{rel}/", f"photos/{rel}/")
         others = [p for p in award.get("photos") or []

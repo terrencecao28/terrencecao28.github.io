@@ -23,7 +23,8 @@
         "images/gallery/_awards/scholastic-regionals/cao-b-nature-2.jpg",
         "images/gallery/_awards/scholastic-regionals/cao-b-travel-1.jpg",
         "images/gallery/_awards/scholastic-regionals/dad-yellow-car-copy.jpg"
-      ]
+      ],
+      "folder": "scholastic-regionals"
     },
     {
       "title": "Scholastic Nationals",
@@ -34,7 +35,8 @@
       "photos": [
         "images/gallery/_awards/scholastic-nationals/cao-a-environmental-portrait-1-copy.jpg",
         "images/gallery/_awards/scholastic-nationals/cao-b-architecture-3-copy.jpg"
-      ]
+      ],
+      "folder": "scholastic-nationals"
     },
     {
       "title": "ATPI Top Program",
@@ -47,7 +49,8 @@
         "images/gallery/_awards/atpi-top-program/cao-a-architecture-1-copy.jpg",
         "images/gallery/_awards/atpi-top-program/cao-a-environmental-portrait-1-copy-2.jpg",
         "images/gallery/_awards/atpi-top-program/industrial-collapse-copy.jpg"
-      ]
+      ],
+      "folder": "atpi-top-program"
     },
     {
       "title": "ATPI Fall Photo Contest",
@@ -68,7 +71,8 @@
         "images/gallery/_awards/atpi-fall-photo-contest/pirate-lady-copy-2.jpg",
         "images/gallery/_awards/atpi-fall-photo-contest/seal11-copy-3.jpg",
         "images/gallery/_awards/atpi-fall-photo-contest/whale2-copy-3.jpg"
-      ]
+      ],
+      "folder": "atpi-fall-photo-contest"
     },
     {
       "title": "ATPI Texas Imagemaker",
@@ -91,7 +95,8 @@
         "images/gallery/_awards/tps-international-student-contest/factory-lady-copy.jpg",
         "images/gallery/_awards/tps-international-student-contest/tuscan-landscape5-copy-2.jpg",
         "images/gallery/_awards/tps-international-student-contest/yellow-car-key-copy-2.jpg"
-      ]
+      ],
+      "folder": "tps-international-student-contest"
     },
     {
       "title": "Young American Talent",
@@ -103,7 +108,8 @@
         "images/gallery/_awards/young-american-talent/antarctica16-copy-2.jpg",
         "images/gallery/_awards/young-american-talent/cao-a-environmental-portrait-1-copy-2.jpg",
         "images/gallery/_awards/young-american-talent/cao-b-nature-2-copy-2.jpg"
-      ]
+      ],
+      "folder": "young-american-talent"
     },
     {
       "title": "Heard Nature Photographer",
@@ -119,7 +125,8 @@
         "images/gallery/_awards/heard-nature-photographer/penguin27-copy-2.jpg",
         "images/gallery/_awards/heard-nature-photographer/seal11-copy-2.jpg",
         "images/gallery/_awards/heard-nature-photographer/whale2-copy-2.jpg"
-      ]
+      ],
+      "folder": "heard-nature-photographer"
     }
   ],
   "buttonText": "Work with me"

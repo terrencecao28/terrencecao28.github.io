@@ -12,6 +12,7 @@
        "Edit Website.command"), and is never put on the live site. -->
   <style>
     body { background: #0e0e0e; }
+    [hidden] { display: none !important; }
     .ed-top {
       position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
       padding: 14px var(--gutter); background: rgba(14,14,14,.96); border-bottom: 1px solid var(--line); backdrop-filter: blur(8px);
@@ -176,12 +177,20 @@
   </main>
   <div class="toast" id="toast"></div>
 
+  <script src="js/editor-online.js"></script>
   <script>
   (function () {
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const slugify = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const enc = encodeURIComponent;
+    // On terrencecaophoto.com/edit the editor saves to GitHub (js/editor-online.js);
+    // on your Mac it saves through Edit Website.command.
+    const ONLINE = !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const OL = window.EditorOnline;
+    const look = (p) => (ONLINE && p ? OL.preview(p) : p || "");   // a picture, or its preview before publishing
+    const src = (t) => (t.startsWith("blob:") ? t : `${t}?t=${Date.now()}`);
+    const TRASH = ONLINE ? "" : "\n\nThe original goes to your Mac's Trash, so you can get it back.";
     let S = null;               // everything the editor knows (from /api/state)
     let sel = localStorage.getItem("edSel") || "home";   // selected gallery: "home" or a gallery index
     const dirty = new Set();    // forms with unsaved changes
@@ -196,6 +205,7 @@
       if (opts.json !== undefined) {
         opts = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(opts.json) };
       }
+      if (ONLINE) return OL.call(path, opts);
       const res = await fetch(path, opts);
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || body.message || `Something went wrong (${res.status}).`);
@@ -209,7 +219,8 @@
     function renderPub() {
       const p = S.publish || {};
       const pending = p.changed || p.ahead > 0;
-      $("pub-dot").textContent = pending ? "● Changes not on the live site yet" : "✓ Live site is up to date";
+      $("pub-dot").textContent = ONLINE ? (pending ? "● Not published yet" : "✓ Everything is published")
+        : pending ? "● Changes not on the live site yet" : "✓ Live site is up to date";
       $("pub-dot").className = "ed-dot" + (pending ? " pending" : "");
     }
 
@@ -229,12 +240,12 @@
       const full = opts.max && opts.photos.length >= opts.max;
       el.innerHTML = `
         <div class="drop" tabindex="0" role="button"${full ? " hidden" : ""}><strong>Drag photos here</strong>, or click to choose them.<br>
-          <small>JPG, PNG, HEIC and more. Your full-size originals stay on your Mac; the site uses smaller copies.</small></div>
+          <small>${ONLINE ? "JPG, PNG and more. They're resized for the website as they're added." : "JPG, PNG, HEIC and more. Your full-size originals stay on your Mac; the site uses smaller copies."}</small></div>
         <input type="file" id="${id}" accept="image/*,.heic,.heif,.tif,.tiff" multiple hidden>
         <div class="msg" style="margin-bottom:12px"></div>
         <div class="photos">${opts.photos.map((p, i) => `
           <div class="ph-tile" draggable="true" data-web="${esc(p.web)}" data-file="${esc(p.file)}">
-            <img src="${esc(p.thumb)}?t=${Date.now()}" alt="" loading="lazy">
+            <img src="${esc(src(p.thumb))}" alt="" loading="lazy">
             ${opts.canCover && p.web === opts.cover ? '<span class="badge">Cover</span>' : ""}
             <span class="num">${i + 1}</span>
             ${p.broken ? '<span class="badge" style="background:#b3261e;color:#fff">Can\'t read this file</span>' : ""}
@@ -269,10 +280,10 @@
       grid.addEventListener("click", async (e) => {
         const tile = e.target.closest(".ph-tile"); if (!tile) return;
         if (e.target.closest(".rm")) {
-          if (!confirm(`Remove "${tile.dataset.file}"?\n\nThe original goes to your Mac's Trash, so you can get it back.`)) return;
+          if (!confirm(`Remove "${tile.dataset.file}"?${TRASH}`)) return;
           try {
-            await api(`/api/remove?gallery=${enc(opts.folder)}&file=${enc(tile.dataset.file)}`, { method: "POST" });
-            await load(); render(); toast("Photo removed (it's in the Trash).");
+            await api(`/api/remove?gallery=${enc(opts.folder)}&file=${enc(tile.dataset.file)}&web=${enc(tile.dataset.web)}`, { method: "POST" });
+            await load(); render(); toast(ONLINE ? "Photo removed." : "Photo removed (it's in the Trash).");
           } catch (err) { toast(err.message, true); }
         } else if (e.target.closest(".cv")) {
           try { await api(`/api/set-cover?index=${opts.coverIndex}`, { json: { web: tile.dataset.web } }); await load(); render(); toast("Cover changed."); }
@@ -304,7 +315,7 @@
 
     /* ---------- Galleries & photos ---------- */
     function renderList() {
-      const thumb = (p) => p ? `<img src="${esc(p.replace("images/gallery/", "images/small/"))}" alt="">` : '<span class="ph"></span>';
+      const thumb = (p) => p ? `<img src="${esc(look(p) !== p ? look(p) : p.replace("images/gallery/", "images/small/"))}" alt="">` : '<span class="ph"></span>';
       const homeCover = S.homePhotos[0] && S.homePhotos[0].web;
       $("gal-list").innerHTML = `
         <button class="item${sel === "home" ? " on" : ""}" data-sel="home">${thumb(homeCover)}<span>Home page<span class="meta">${S.homePhotos.length ? `${S.homePhotos.length} of 6 photos` : "Uses gallery covers"}</span></span></button>
@@ -376,7 +387,7 @@
         <div id="g-photos"></div>
         <h3 class="ed-sub" style="margin-top:56px">Delete</h3>
         <button class="btn danger" id="g-delete" type="button">Delete this gallery</button>
-        <span class="msg" style="margin-left:12px">Its photos go to your Mac's Trash.</span>`;
+        <span class="msg" style="margin-left:12px">${ONLINE ? "" : "Its photos go to your Mac's Trash."}</span>`;
       $("g-pos").value = preset;
       $("g-pos").addEventListener("change", () => { $("g-pos-custom").hidden = $("g-pos").value !== "custom"; });
       const form = $("gal-form");
@@ -392,7 +403,7 @@
         } catch (err) { $("g-msg").textContent = err.message; $("g-msg").className = "msg err"; }
       });
       $("g-delete").addEventListener("click", async () => {
-        if (!confirm(`Delete the "${g.title}" gallery from your website?\n\nIts ${g.photos.length} photo${g.photos.length === 1 ? "" : "s"} go to your Mac's Trash, so you can get them back.`)) return;
+        if (!confirm(`Delete the "${g.title}" gallery from your website?` + (ONLINE ? "" : `\n\nIts ${g.photos.length} photo${g.photos.length === 1 ? "" : "s"} go to your Mac's Trash, so you can get them back.`))) return;
         try { await api(`/api/delete-gallery?index=${g.index}`, { method: "POST" }); sel = "home"; await load(); render(); toast(`Deleted "${g.title}".`); }
         catch (err) { toast(err.message, true); }
       });
@@ -444,7 +455,7 @@
     /* ---------- a picture field (logo, portrait...) ---------- */
     function imgField(id, value, kind) {
       return `<div class="imgfield" data-img="${id}">
-        <div class="prev" style="background-image:url('${esc(value || "")}')"></div>
+        <div class="prev" style="background-image:url('${esc(look(value))}')"></div>
         <input type="hidden" id="${id}" value="${esc(value || "")}">
         <div class="row"><button class="btn small pick" type="button">Choose picture…</button>
         <button class="btn small clear" type="button"${value ? "" : " hidden"}>Remove</button></div>
@@ -454,7 +465,7 @@
       root.querySelectorAll("[data-img]").forEach((box) => {
         const hidden = box.querySelector("input[type=hidden]"), file = box.querySelector("input[type=file]");
         const set = (v) => {
-          hidden.value = v; box.querySelector(".prev").style.backgroundImage = v ? `url('${v}')` : "none";
+          hidden.value = v; box.querySelector(".prev").style.backgroundImage = v ? `url('${look(v)}')` : "none";
           box.querySelector(".clear").hidden = !v; root.dispatchEvent(new Event("input", { bubbles: true }));
         };
         box.querySelector(".pick").addEventListener("click", () => file.click());
@@ -522,8 +533,8 @@
     /* ---------- Awards ---------- */
     let awardsDraft = null;
     function renderAwards() {
-      if (!awardsDraft) awardsDraft = (S.about.awards || []).map((a) => ({ ...a, _oldSlug: slugify(a.title) }));
-      const photosFor = (slug) => (S.awardPhotos.find((x) => x.slug === slug) || { photos: [] }).photos;
+      if (!awardsDraft) awardsDraft = (S.about.awards || []).map((a) => ({ ...a }));
+      const photosFor = (folder) => (S.awardPhotos.find((x) => x.folder === folder) || { photos: [] }).photos;
       $("awards").innerHTML = `<form id="aw-form">${awardsDraft.map((a, i) => `
         <div class="card award-card" data-i="${i}">
           <div class="head"><strong>${esc(a.title || "New award")}</strong>
@@ -538,8 +549,8 @@
           </div>
           <div class="field"><span class="lbl">Logo</span>${imgField(`aw-logo-${i}`, a.logo)}</div>
           <label class="check"><input type="checkbox" data-k="gallery"${a.gallery !== false ? " checked" : ""}><span>Has its own photo page<small>Clicking the logo opens a page with this award's photos.</small></span></label>
-          ${a.gallery !== false && a._oldSlug && a._oldSlug === slugify(a.title) ? `
-          <details class="award-photos" data-slug="${esc(a._oldSlug)}"><summary>Photos (${photosFor(a._oldSlug).length})</summary><div class="aw-ph"></div></details>` :
+          ${a.gallery !== false && a.folder ? `
+          <details class="award-photos" data-folder="${esc(a.folder)}"><summary>Photos (${photosFor(a.folder).length})</summary><div class="aw-ph"></div></details>` :
           a.gallery !== false ? '<p class="hint" style="color:#777;font-size:.85rem;margin:0 0 16px">Save to add photos to this award.</p>' : ""}
         </div>`).join("")}
         <div class="savebar"><button class="btn" type="button" id="aw-add">+ Add award</button><button class="btn primary" type="submit">Save awards</button><span class="msg" id="aw-msg"></span></div>
@@ -578,9 +589,9 @@
         } catch (err) { $("aw-msg").textContent = err.message; $("aw-msg").className = "msg err"; }
       });
       form.querySelectorAll("details.award-photos").forEach((d) => {
-        const slug = d.dataset.slug;
-        const draw = () => photoBox(d.querySelector(".aw-ph"), { photos: photosFor(slug), upload: `gallery=${enc("_awards/" + slug)}`,
-          folder: "_awards/" + slug, orderQuery: `kind=award&slug=${enc(slug)}` });
+        const folder = d.dataset.folder;
+        const draw = () => photoBox(d.querySelector(".aw-ph"), { photos: photosFor(folder), upload: `gallery=${enc("_awards/" + folder)}`,
+          folder: "_awards/" + folder, orderQuery: `kind=award&folder=${enc(folder)}` });
         d.addEventListener("toggle", () => { if (d.open) draw(); });
       });
     }
@@ -647,17 +658,55 @@
       b.disabled = false; b.textContent = "Publish to website";
       await load();
     });
-    window.addEventListener("beforeunload", (e) => { if (dirty.size) { e.preventDefault(); e.returnValue = ""; } });
+    window.addEventListener("beforeunload", (e) => {
+      if (dirty.size || (ONLINE && OL.hasChanges())) { e.preventDefault(); e.returnValue = ""; }
+    });
     window.addEventListener("dragover", (e) => e.preventDefault());
     window.addEventListener("drop", (e) => e.preventDefault());
 
-    load().then(() => {
-      render(); renderWords(); renderAwards(); renderSizes();
-      showTab(localStorage.getItem("edTab") || "galleries");
-    }).catch(() => {
-      document.body.innerHTML = `<div class="offline"><h1 style="font-family:var(--font-display);font-weight:500;color:var(--text)">Website Editor</h1>
-        <p>The editor only works on your Mac. Double-click <strong>Edit Website.command</strong> in your website folder to open it.</p></div>`;
-    });
+    function start() {
+      return load().then(() => {
+        render(); renderWords(); renderAwards(); renderSizes();
+        showTab(localStorage.getItem("edTab") || "galleries");
+      });
+    }
+    function signInScreen(err) {
+      $("tabs").hidden = true; document.querySelector(".ed-pub").hidden = true;
+      $("app").innerHTML = `
+        <div class="card" style="max-width:560px;margin:8vh auto;padding:28px 28px 18px">
+          <h2 class="ed-h">Sign in</h2>
+          <p class="ed-lede" style="margin-bottom:20px">Paste your website key from GitHub. You only need to do this once on each device.</p>
+          <form id="signin">
+            <div class="field"><label for="key">Website key</label><input type="text" id="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></div>
+            <div class="savebar"><button class="btn primary" type="submit">Sign in</button><span class="msg err" id="si-msg">${esc(err || "")}</span></div>
+          </form>
+          <p class="hint" style="color:#777;font-size:.85rem">Don't have one? On github.com: your picture &rarr; Settings &rarr; Developer settings &rarr;
+            Personal access tokens &rarr; Fine-grained tokens &rarr; Generate new token. Choose <b>Only select repositories:
+            terrencecao28.github.io</b> and give it <b>Contents: Read and write</b>.</p>
+        </div>`;
+      $("signin").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("si-msg").textContent = "Checking…"; $("si-msg").className = "msg";
+        try { await OL.signIn($("key").value); location.reload(); }
+        catch (er) { $("si-msg").textContent = er.message; $("si-msg").className = "msg err"; }
+      });
+    }
+    if (ONLINE) {
+      const out = document.createElement("button");
+      out.className = "btn"; out.type = "button"; out.textContent = "Sign out";
+      out.addEventListener("click", () => {
+        if (OL.hasChanges() && !confirm("You have changes that aren't published yet. Sign out anyway?")) return;
+        OL.signOut();
+      });
+      document.querySelector(".ed-pub").prepend(out);
+      if (!OL.hasToken()) signInScreen();
+      else start().catch((err) => { if (err.status === 401) { localStorage.removeItem("ghToken"); signInScreen(err.message); } else toast(err.message, true); });
+    } else {
+      start().catch(() => {
+        document.body.innerHTML = `<div class="offline"><h1 style="font-family:var(--font-display);font-weight:500;color:var(--text)">Website Editor</h1>
+          <p>The editor only works on your Mac. Double-click <strong>Edit Website.command</strong> in your website folder to open it.</p></div>`;
+      });
+    }
   })();
   </script>
 </body>
