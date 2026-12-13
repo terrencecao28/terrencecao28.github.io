@@ -13,6 +13,7 @@ you never need to run it. It:
 
 The preview (preview.command) uses this same file, so what you see there is
 what goes online."""
+import glob
 import hashlib
 import html
 import json
@@ -300,6 +301,9 @@ def build():
             shutil.copytree(src, os.path.join(OUT, name), ignore=skip)
         elif os.path.isfile(src):
             shutil.copy2(src, OUT)
+    # Google Search Console's "HTML file" verification, e.g. google1a2b3c4d.html
+    for name in glob.glob(os.path.join(ROOT, "google*.html")):
+        shutil.copy2(name, OUT)
     for name, text in site.pages().items():
         path = os.path.join(OUT, name)
         os.makedirs(os.path.dirname(path), exist_ok=True)
