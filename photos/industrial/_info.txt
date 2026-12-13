@@ -1,3 +1,3 @@
 # Gallery settings (all optional). Lines starting with # are ignored.
 title: Industrial
-description: Factories, workshops and the people who work in them. Welders throwing sparks, workers at their benches and long, hazy factory floors sit alongside quieter traces of industry: a digger's arm resting in the grass, an empty stadium, an old petrol station and corrugated sheds.
+description: Industry is usually seen as noise and output, but up close it has a rhythm of its own, found in repeated motions, worn surfaces and light filtering through dust. These photographs look for the human scale within heavy work, and for the quiet beauty left behind in the machines and places it passes through.

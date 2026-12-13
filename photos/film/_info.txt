@@ -1,3 +1,3 @@
 # Gallery settings (all optional). Lines starting with # are ignored.
 title: Film
-description: Black-and-white photographs shot on film in the hill towns of Tuscany. Street musicians, craftsmen at work in their shops, steep stone lanes and wide views across the countryside.
+description: Shooting on film slows everything down. With a limited number of frames and no screen to check, each photograph becomes a decision rather than a reflex. Made in black and white, these images share that patience, drawn to craft, tradition and the slower rhythms of daily life.

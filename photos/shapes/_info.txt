@@ -1,3 +1,3 @@
 # Gallery settings (all optional). Lines starting with # are ignored.
 title: Shapes
-description: Architecture reduced to line, pattern and form, mostly in black and white. Repeating windows, sweeping rooflines, rippling facades and faceted domes, with the occasional cactus standing in for a building.
+description: Cities are full of geometry that goes unnoticed in passing. Stripped of color and context, a facade becomes a pattern, a roofline becomes a curve, and a building becomes a study in light and shadow. This gallery is about finding order and rhythm in the structures we live among.

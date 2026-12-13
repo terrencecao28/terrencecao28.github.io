@@ -2,7 +2,7 @@
   "galleries": [
     {
       "title": "Selected Works",
-      "description": "A selection of favorite photographs from across every gallery: Alpine valleys and Antarctic ice, portraits and city streets, golden-hour light and the geometry of modern buildings. A good place to start.",
+      "description": "Every gallery here begins with a different way of looking: at light, at people, at places, at form. This selection brings together the photographs that capture each of those ideas most clearly, offering both a cross-section of the work and a first look for anyone new to it.",
       "cover": "images/gallery/selected-works/firstphotolandscape-copy.jpg",
       "photos": [
         "images/gallery/selected-works/firstphotolandscape-copy.jpg",
@@ -28,7 +28,7 @@
     },
     {
       "title": "Industrial",
-      "description": "Factories, workshops and the people who work in them. Welders throwing sparks, workers at their benches and long, hazy factory floors sit alongside quieter traces of industry: a digger's arm resting in the grass, an empty stadium, an old petrol station and corrugated sheds.",
+      "description": "Industry is usually seen as noise and output, but up close it has a rhythm of its own, found in repeated motions, worn surfaces and light filtering through dust. These photographs look for the human scale within heavy work, and for the quiet beauty left behind in the machines and places it passes through.",
       "cover": "images/gallery/industrial/firstphotoindustrial.jpg",
       "photos": [
         "images/gallery/industrial/firstphotoindustrial.jpg",
@@ -48,7 +48,7 @@
     },
     {
       "title": "Golden",
-      "description": "Photographs made in the warm, low light at the start and end of the day. Sunsets over Florence and Budapest's Parliament, light pouring down a dark corridor, a sunlit portrait, and the glow inside domes and spiraling ceilings.",
+      "description": "For a few minutes at either end of the day, the light turns warm and low and changes everything it touches. Corridors, faces and skylines take on a glow they never have at noon. This gallery is about chasing those brief moments and seeing familiar places as if for the first time.",
       "cover": "images/gallery/golden/firstphotogolden.jpg",
       "photos": [
         "images/gallery/golden/firstphotogolden.jpg",
@@ -66,7 +66,7 @@
     },
     {
       "title": "Antarctic",
-      "description": "Ice, sea and wildlife from a journey to Antarctica. Towering icebergs and snow-covered peaks frame gentoo, chinstrap and Adélie penguins, seals resting on the ice and swimming through the waves, and a whale's tail as it dives.",
+      "description": "Antarctica is one of the last places on Earth shaped almost entirely by nature. Its scale is hard to grasp: ice rises like architecture, and life endures in conditions that seem impossible. These photographs try to hold both at once, the vastness of the continent and the closeness of the animals that call it home.",
       "cover": "images/gallery/antarctic/firstphotoantarctic.jpg",
       "photos": [
         "images/gallery/antarctic/firstphotoantarctic.jpg",
@@ -89,7 +89,7 @@
     },
     {
       "title": "Tangible",
-      "description": "Studio still lifes of objects up close. Perfume bottles, compacts, lipsticks and mascara are lit like advertisements, alongside sculptural mushrooms against black and a vintage electric fan.",
+      "description": "Still life is an act of attention, giving a single object the time and light it rarely receives. Whether something made to be sold or something grown in the dark, each subject is studied for its texture, color and shape until it becomes more than simply what it is.",
       "cover": "images/gallery/stills/firstphotostills.jpg",
       "photos": [
         "images/gallery/stills/firstphotostills.jpg",
@@ -108,7 +108,7 @@
     },
     {
       "title": "Shapes",
-      "description": "Architecture reduced to line, pattern and form, mostly in black and white. Repeating windows, sweeping rooflines, rippling facades and faceted domes, with the occasional cactus standing in for a building.",
+      "description": "Cities are full of geometry that goes unnoticed in passing. Stripped of color and context, a facade becomes a pattern, a roofline becomes a curve, and a building becomes a study in light and shadow. This gallery is about finding order and rhythm in the structures we live among.",
       "cover": "images/gallery/shapes/firstphotoshapes.jpg",
       "photos": [
         "images/gallery/shapes/firstphotoshapes.jpg",
@@ -127,7 +127,7 @@
     },
     {
       "title": "Vistas",
-      "description": "Landscapes and travel views, mostly from Italy and the Alps. Green mountain valleys and cable cars, the sea stacks and beaches of the coast, Tuscan hills and old towns, and a ship passing under a bridge in Istanbul.",
+      "description": "Some places are best understood from a distance, where mountains, coastlines and old towns settle into a single view. These landscapes are about the feeling of arriving somewhere new and taking it all in, along with the space, history and weather that make each place unlike anywhere else.",
       "cover": "images/gallery/landscape/firstphotolandscape.jpg",
       "photos": [
         "images/gallery/landscape/firstphotolandscape.jpg",
@@ -151,7 +151,7 @@
     },
     {
       "title": "Presence",
-      "description": "Portraits of people, from studio sessions to faces met while traveling. Fashion portraits and close studio work sit beside a girl in a silver headdress, a chef at work in his kitchen and quiet moments in natural light.",
+      "description": "A portrait is a meeting between two people, and what it reveals depends on how that meeting unfolds. Whether in the studio or on the road, these photographs wait for the moment when someone stops performing for the camera and is simply, recognizably themselves.",
       "cover": "images/gallery/people/firstphotopeople.jpg",
       "photos": [
         "images/gallery/people/firstphotopeople.jpg",
@@ -174,7 +174,7 @@
     },
     {
       "title": "Fleeting",
-      "description": "Street photography from New York and the towns of Italy: chance encounters, passing characters and everyday life. A woman leaning on a yellow cab, an older man in a doorway, café tables in the sun and costumed flag bearers in the streets of Tuscany.",
+      "description": "Street photography depends on chance. Most moments on a busy street disappear before anyone notices them: a glance, a gesture, a stranger caught in perfect light. These photographs hold onto a few of them, finding small stories in the everyday life of cities and old towns.",
       "cover": "images/gallery/street/firstphotostreet.jpg",
       "photos": [
         "images/gallery/street/firstphotostreet.jpg",
@@ -195,7 +195,7 @@
     },
     {
       "title": "Action",
-      "description": "Sports from the sidelines: Friday night football under the stadium lights, tennis on the courts, and the moments in between, from a coach's talk in the huddle to a player waiting for his turn.",
+      "description": "Sport is decided in split seconds, but its meaning builds in the moments around them: the anticipation before a play, the focus of a team, the conversations on the sideline. This gallery follows both the speed of competition and the people who give it its intensity.",
       "cover": "images/gallery/action/firstphotoaction.jpg",
       "photos": [
         "images/gallery/action/firstphotoaction.jpg",
@@ -213,7 +213,7 @@
     },
     {
       "title": "Film",
-      "description": "Black-and-white photographs shot on film in the hill towns of Tuscany. Street musicians, craftsmen at work in their shops, steep stone lanes and wide views across the countryside.",
+      "description": "Shooting on film slows everything down. With a limited number of frames and no screen to check, each photograph becomes a decision rather than a reflex. Made in black and white, these images share that patience, drawn to craft, tradition and the slower rhythms of daily life.",
       "cover": "",
       "photos": [
         "images/gallery/film/img-2209.jpg",

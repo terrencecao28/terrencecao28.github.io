@@ -1,3 +1,3 @@
 # Gallery settings (all optional). Lines starting with # are ignored.
 title: Golden
-description: Photographs made in the warm, low light at the start and end of the day. Sunsets over Florence and Budapest's Parliament, light pouring down a dark corridor, a sunlit portrait, and the glow inside domes and spiraling ceilings.
+description: For a few minutes at either end of the day, the light turns warm and low and changes everything it touches. Corridors, faces and skylines take on a glow they never have at noon. This gallery is about chasing those brief moments and seeing familiar places as if for the first time.

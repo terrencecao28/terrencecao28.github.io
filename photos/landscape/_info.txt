@@ -1,3 +1,3 @@
 # Gallery settings (all optional). Lines starting with # are ignored.
 title: Vistas
-description: Landscapes and travel views, mostly from Italy and the Alps. Green mountain valleys and cable cars, the sea stacks and beaches of the coast, Tuscan hills and old towns, and a ship passing under a bridge in Istanbul.
+description: Some places are best understood from a distance, where mountains, coastlines and old towns settle into a single view. These landscapes are about the feeling of arriving somewhere new and taking it all in, along with the space, history and weather that make each place unlike anywhere else.

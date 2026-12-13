@@ -1,4 +1,4 @@
 # Gallery settings (all optional). Lines starting with # are ignored.
 title: Action
-description: Sports from the sidelines: Friday night football under the stadium lights, tennis on the courts, and the moments in between, from a coach's talk in the huddle to a player waiting for his turn.
+description: Sport is decided in split seconds, but its meaning builds in the moments around them: the anticipation before a play, the focus of a team, the conversations on the sideline. This gallery follows both the speed of competition and the people who give it its intensity.
 cover position: bottom

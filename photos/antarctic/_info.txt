@@ -1,3 +1,3 @@
 # Gallery settings (all optional). Lines starting with # are ignored.
 title: Antarctic
-description: Ice, sea and wildlife from a journey to Antarctica. Towering icebergs and snow-covered peaks frame gentoo, chinstrap and Adélie penguins, seals resting on the ice and swimming through the waves, and a whale's tail as it dives.
+description: Antarctica is one of the last places on Earth shaped almost entirely by nature. Its scale is hard to grasp: ice rises like architecture, and life endures in conditions that seem impossible. These photographs try to hold both at once, the vastness of the continent and the closeness of the animals that call it home.
