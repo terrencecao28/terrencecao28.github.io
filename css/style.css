@@ -283,6 +283,10 @@ a { color: inherit; text-decoration: none; }
   line-height: 1.05;
 }
 .page-head p { margin: 0; color: var(--muted); }
+/* A gallery's caption: a few sentences about the work, under its name. */
+.page-head .gallery-caption { margin-top: 18px; max-width: 680px; }
+.page-head .gallery-caption p { color: #bdbdbd; line-height: 1.75; }
+.page-head .gallery-caption p + p { margin-top: 12px; }
 .back-link {
   display: inline-block;
   margin-bottom: 20px;

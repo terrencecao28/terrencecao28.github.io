@@ -39,6 +39,10 @@ content:
         label: Contact form key (Web3Forms)
         type: string
         description: The access key from web3forms.com. Contact form messages are emailed to the address you used there.
+      - name: googleVerification
+        label: Google verification code
+        type: string
+        description: From Google Search Console (HTML tag method). Paste the whole tag or just the code.
       - name: goatcounter
         label: Visitor counter code (GoatCounter)
         type: string
@@ -103,6 +107,10 @@ content:
           - name: description
             label: Description
             type: text
+          - name: caption
+            label: Caption
+            type: text
+            description: A few sentences about the gallery, shown on its page. Leave an empty line between paragraphs.
           - name: cover
             label: Cover photo
             type: image

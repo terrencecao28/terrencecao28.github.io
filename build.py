@@ -204,6 +204,11 @@ class Site:
         for name, v in self.versions.items():
             h = re.sub(re.escape(name) + r"\?v=[0-9a-z]+", f"{name}?v={v}", h)
         # Visitor counter (GoatCounter), once its code is in content/site.json.
+        gv = str(self.SITE.get("googleVerification") or "").strip()
+        m = re.search(r'content="([^"]+)"', gv)  # the whole tag pasted, or just the code
+        gv = re.sub(r"[^A-Za-z0-9_-]", "", m.group(1) if m else gv)
+        if gv and path == "/":
+            h = h.replace("</title>", f'</title>\n  <meta name="google-site-verification" content="{gv}">', 1)
         gc = str(self.SITE.get("goatcounter") or "").strip()
         if gc and not noindex:
             h = h.replace("</head>", f'  <script data-goatcounter="https://{esc(gc)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n</head>', 1)
@@ -241,7 +246,8 @@ class Site:
                                       "/contact", {"contact-intro": self.contact_intro()})
         for i, g in enumerate(self.GALLERIES):
             head = (f'<a class="back-link" href="/galleries">&larr; All galleries</a><h1>{esc(g["title"])}</h1>'
-                    + (f'<p>{esc(g["description"])}</p>' if g.get("description") else ""))
+                    + (f'<p>{esc(g["description"])}</p>' if g.get("description") else "")
+                    + (f'<div class="gallery-caption">{paragraphs(g["caption"])}</div>' if g.get("caption") else ""))
             fill = {"gallery-head": head, "gallery-nav": self.prev_next(self.GALLERIES, i, "/")}
             if g["photos"]:
                 fill["masonry"] = self.wall(g["photos"], g["title"])

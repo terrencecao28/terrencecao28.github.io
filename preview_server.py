@@ -165,7 +165,7 @@ def editor_state():
         info = up.read_info(os.path.join(up.PHOTOS_DIR, folder)) if folder else {}
         galleries.append({
             "index": i, "folder": folder, "title": g.get("title", ""), "slug": up.slugify(g.get("title", "")),
-            "description": g.get("description", ""), "comingSoon": bool(g.get("comingSoon")), "wide": bool(g.get("wide")),
+            "description": g.get("description", ""), "caption": g.get("caption", ""), "comingSoon": bool(g.get("comingSoon")), "wide": bool(g.get("wide")),
             "coverPosition": g.get("coverPosition") or info.get("cover position", ""), "cover": g.get("cover", ""),
             "photos": photo_list(folder, g.get("photos")) if folder else []})
     awards = []
@@ -198,6 +198,11 @@ def save_gallery(index, body):
         raise ValueError(f'There\'s already a gallery called "{title}".')
     g["title"] = title
     g["description"] = (body.get("description") or "").strip()
+    caption = (body.get("caption") or "").strip()
+    if caption:
+        g["caption"] = caption
+    else:
+        g.pop("caption", None)
     for key in ("comingSoon", "wide"):
         if body.get(key):
             g[key] = True

@@ -87,7 +87,7 @@ window.EditorOnline = (function () {
     return {
       site: F.site, home: F.home, about: F.about, contact: F.contact,
       galleries: (G.galleries || []).map((g, i) => ({
-        index: i, folder: g.folder || "", title: g.title || "", slug: slugify(g.title), description: g.description || "",
+        index: i, folder: g.folder || "", title: g.title || "", slug: slugify(g.title), description: g.description || "", caption: g.caption || "",
         comingSoon: !!g.comingSoon, wide: !!g.wide, coverPosition: g.coverPosition || "", cover: g.cover || "",
         photos: plist(g.photos) })),
       homePhotos: plist(F.home.photos),
@@ -225,6 +225,8 @@ window.EditorOnline = (function () {
       checkTitle(title, g);
       g.title = title;
       g.description = (body.description || "").trim();
+      const caption = (body.caption || "").trim();
+      if (caption) g.caption = caption; else delete g.caption;
       for (const k of ["comingSoon", "wide"]) { if (body[k]) g[k] = true; else delete g[k]; }
       const pos = (body.coverPosition || "").trim();
       if (pos) g.coverPosition = pos; else delete g.coverPosition;
