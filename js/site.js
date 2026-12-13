@@ -367,7 +367,7 @@
     head.innerHTML = `
       <a class="back-link" href="${URLS.galleries}">&larr; All galleries</a>
       <h1>${esc(g.title)}</h1>
-      ${g.description ? `<p>${esc(g.description)}</p>` : ""}
+      ${g.description ? `<p>${esc(g.description.trim().replace(/ (\S+)$/, "\u00a0$1"))}</p>` : ""}
       ${g.caption ? `<div class="gallery-caption">${paragraphs(g.caption)}</div>` : ""}`;
 
     if (g.photos.length) renderWall(wall, g.photos, g.title);

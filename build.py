@@ -246,7 +246,7 @@ class Site:
                                       "/contact", {"contact-intro": self.contact_intro()})
         for i, g in enumerate(self.GALLERIES):
             head = (f'<a class="back-link" href="/galleries">&larr; All galleries</a><h1>{esc(g["title"])}</h1>'
-                    + (f'<p>{esc(g["description"])}</p>' if g.get("description") else "")
+                    + (f'<p>{esc(g["description"].strip()[::-1].replace(" ", "\u00a0", 1)[::-1])}</p>' if g.get("description") else "")
                     + (f'<div class="gallery-caption">{paragraphs(g["caption"])}</div>' if g.get("caption") else ""))
             fill = {"gallery-head": head, "gallery-nav": self.prev_next(self.GALLERIES, i, "/")}
             if g["photos"]:
