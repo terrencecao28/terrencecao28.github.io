@@ -140,6 +140,71 @@
     }
   }
 
+  /* ---------- Home: sharing the photos between the two sides ---------- */
+  // Where each of 3 photos goes in a W x H box (for the box to the right of
+  // the logo; the left box is its mirror image). r = each photo's width/height.
+  //   row:  three side by side
+  //   pair: the first photo next to the logo, the other two stacked outside it
+  //   column: three on top of each other
+  function layoutCells(tpl, r, W, H, g) {
+    if (tpl === "row") {
+      const sum = r.reduce((a, b) => a + b, 0);
+      let x = 0;
+      return r.map((ri) => { const w = (W - 2 * g) * ri / sum, c = { x, y: 0, w, h: H }; x += w + g; return c; });
+    }
+    if (tpl === "column") {
+      const sum = r.reduce((a, b) => a + 1 / b, 0);
+      let y = 0;
+      return r.map((ri) => { const h = (H - 2 * g) / ri / sum, c = { x: 0, y, w: W, h }; y += h + g; return c; });
+    }
+    // pair
+    const inv = 1 / r[1] + 1 / r[2];
+    let w2 = (H - g) / inv;                                   // the stack's natural width
+    w2 = Math.min(Math.max(w2, 0.25 * W), 0.75 * W - g);      // ...within reason
+    const ws = W - g - w2, ha = (H - g) * (1 / r[1]) / inv;
+    return [{ x: 0, y: 0, w: ws, h: H }, { x: ws + g, y: 0, w: w2, h: ha }, { x: ws + g, y: ha + g, w: w2, h: H - g - ha }];
+  }
+  // How much has to be trimmed off the photos to fill their spots.
+  const trim = (cells, r) => cells.reduce((t, c, i) => t + Math.abs(Math.log(c.w / c.h / r[i])), 0);
+  function bestSide(items, A) {
+    let best = null;
+    const H = 1000, W = A * H, g = 12;
+    const orders = [[0, 1, 2], [1, 0, 2], [2, 0, 1]];
+    for (const tpl of ["pair", "row", "column"]) {
+      for (const o of tpl === "pair" ? orders : [[0, 1, 2]]) {
+        const its = o.map((k) => items[k]);
+        const cost = trim(layoutCells(tpl, its.map((p) => p.r), W, H, g), its.map((p) => p.r));
+        if (!best || cost < best.cost) best = { tpl, items: its, cost };
+      }
+    }
+    return best;
+  }
+  function planSides(list) {
+    const half = Math.ceil(list.length / 2);
+    if (list.length < 2) return { A: list[0] ? list[0].r : 1, sides: [{ tpl: "row", items: [] }, { tpl: "row", items: list }] };
+    const sideOf = (items, A) => items.length === 3 ? bestSide(items, A)
+      : { tpl: "row", items, cost: trim(layoutCells("row", items.map((p) => p.r), A * 1000, 1000, 12), items.map((p) => p.r)) };
+    let best = null;
+    const idx = list.map((_, i) => i);
+    // Every way of putting half the photos on the left, and every box shape.
+    const combos = [];
+    const pick = (start, chosen) => {
+      if (chosen.length === half) { combos.push(chosen); return; }
+      for (let i = start; i < list.length; i++) pick(i + 1, [...chosen, i]);
+    };
+    pick(0, []);
+    for (const left of combos) {
+      const L = left.map((i) => list[i]), R = idx.filter((i) => !left.includes(i)).map((i) => list[i]);
+      if (!R.length) continue;
+      for (let A = 0.6; A <= 2.2; A += 0.02) {
+        const a = sideOf(L, A), b = sideOf(R, A);
+        const cost = a.cost + b.cost;
+        if (!best || cost < best.cost) best = { A, cost, sides: [a, b] };
+      }
+    }
+    return best;
+  }
+
   /* ---------- Home: a single row of photos around your signature ---------- */
   function renderHome(SITE, HOME, GALLERIES) {
     const strip = document.getElementById("home-strip");
@@ -183,57 +248,44 @@
     });
     Promise.all(picks.map(shapeOf)).then((list) => {
       list = list.filter(Boolean);
-      const tall = list.filter((p) => p.r < 1), wide = list.filter((p) => p.r >= 1);
-      const sides = [{ tall: [], wide: [] }, { tall: [], wide: [] }];
-      tall.forEach((p, i) => sides[i % 2].tall.push(p));
-      wide.forEach((p, i) => sides[i % 2].wide.push(p));
-
-      // Each side: the wide photos stacked on top of each other on the outside,
-      // the tall photo next to the logo. Nothing is cropped.
+      // Three photos on each side of the logo. Both sides are boxes of exactly
+      // the same size, so the logo sits in the exact middle. The photos are
+      // shared out, and arranged inside each box, so as little as possible of
+      // any photo is trimmed to fit.
+      const plan = planSides(list);
       let n = 0;
-      const tile = (p) => { p.i = n; return photo(p.src, n++); };
-      const stack = (s) => s.wide.length ? `<div class="strip-stack">${s.wide.map(tile).join("")}</div>` : "";
-      const talls = (s) => s.tall.map(tile).join("");
-      strip.insertAdjacentHTML("afterbegin", `<div class="strip-side">${stack(sides[0])}${talls(sides[0])}</div>`);
-      strip.insertAdjacentHTML("beforeend", `<div class="strip-side">${talls(sides[1])}${stack(sides[1])}</div>`);
-      const tiles = [...strip.querySelectorAll(".strip-photo")];
+      const sides = plan.sides.map((s) => ({ ...s, tiles: s.items.map((p) => { p.i = n++; return p; }) }));
+      const sideHTML = (s, k) => `<div class="strip-side" data-side="${k}">${s.items.map((p) => photo(p.src, p.i)).join("")}</div>`;
+      strip.insertAdjacentHTML("afterbegin", sideHTML(sides[0], 0));
+      strip.insertAdjacentHTML("beforeend", sideHTML(sides[1], 1));
+      const tiles = [...strip.querySelectorAll(".strip-photo")].sort((a, b) => a.dataset.i - b.dataset.i);
       tiles.forEach((t) => t.classList.add("sized"));
 
-      // Clicking a photo opens it full screen; the arrows step through all six
-      // in the order they appear, left to right.
+      // Clicking a photo opens it full screen; the arrows go through all of them.
       const ordered = [];
-      sides.forEach((s) => s.wide.concat(s.tall).forEach((p) => { ordered[p.i] = img(p.src); }));
+      list.forEach((p) => { ordered[p.i] = img(p.src); });
       setupLightbox(ordered, strip);
 
-      // Work out the largest height that fits, then size every photo exactly.
       const fit = () => {
         const mobile = window.matchMedia("(max-width: 760px)").matches;
         const g = parseFloat(getComputedStyle(strip).columnGap) || 0;
-        const header = document.querySelector("header");
-        const hCap = Math.max(200, window.innerHeight - (header ? header.offsetHeight : 0) - (mobile ? 140 : 90));
-        const shape = sides.map((s) => {
-          const k = s.wide.reduce((sum, p) => sum + 1 / p.r, 0);
-          const cols = (s.wide.length ? 1 : 0) + s.tall.length;
-          const a = (k ? 1 / k : 0) + s.tall.reduce((sum, p) => sum + p.r, 0);
-          const b = (k ? g * (s.wide.length - 1) / k : 0) - g * Math.max(cols - 1, 0);
-          return { k, a, b };  // side width = height * a - b
-        });
+        const header = document.querySelector(".site-header");
+        const hCap = Math.max(160, window.innerHeight - (header ? header.offsetHeight : 0) - (mobile ? 140 : 90));
         const sig = strip.querySelector(".signature");
-        const avail = strip.clientWidth;
-        let heights;
-        if (mobile) {
-          heights = shape.map((sh) => sh.a ? Math.min((avail + sh.b) / sh.a, hCap) : 0);
-        } else {
-          const room = avail - sig.offsetWidth - 2 * g;
-          const A = shape[0].a + shape[1].a, B = shape[0].b + shape[1].b;
-          const H = A ? Math.min((room + B) / A, hCap) : 0;
-          heights = [H, H];
-        }
-        sides.forEach((s, i) => {
-          const H = Math.max(heights[i], 60), k = shape[i].k;
-          const W = k ? (H - g * (s.wide.length - 1)) / k : 0;
-          s.wide.forEach((p) => { tiles[p.i].style.width = W + "px"; tiles[p.i].style.height = W / p.r + "px"; });
-          s.tall.forEach((p) => { tiles[p.i].style.width = H * p.r + "px"; tiles[p.i].style.height = H + "px"; });
+        let H;
+        if (mobile) H = Math.min(strip.clientWidth / plan.A, hCap / 2);
+        else H = Math.min((strip.clientWidth - sig.offsetWidth - 2 * g) / (2 * plan.A), hCap);
+        H = Math.max(H, 60);
+        const W = H * plan.A;
+        sides.forEach((s, k) => {
+          const box = strip.querySelector(`.strip-side[data-side="${k}"]`);
+          box.style.width = W + "px"; box.style.height = H + "px";
+          layoutCells(s.tpl, s.items.map((p) => p.r), W, H, g).forEach((c, j) => {
+            // The left box is a mirror image of the right one, so the
+            // arrangement is the same on both sides of the logo.
+            const x = k === 0 ? W - c.x - c.w : c.x;
+            Object.assign(tiles[s.items[j].i].style, { left: x + "px", top: c.y + "px", width: c.w + "px", height: c.h + "px" });
+          });
         });
       };
       fit();

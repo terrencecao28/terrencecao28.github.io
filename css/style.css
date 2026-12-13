@@ -132,13 +132,11 @@ a { color: inherit; text-decoration: none; }
   width: 100%;
   margin: 0 auto;
 }
-/* Each side: wide photos stacked on the outside, tall photo next to the logo.
-   The script sizes every photo exactly so nothing is cropped. */
-.strip-side, .strip-stack { display: flex; gap: inherit; flex: 0 0 auto; }
-.strip-side { align-items: center; }
-.strip-stack { flex-direction: column; }
+/* Each side: a box of 3 photos, the same size on both sides so the logo is
+   in the exact middle. The script places every photo in its box. */
+.strip-side { position: relative; flex: 0 0 auto; }
 .strip-photo {
-  flex: 0 0 auto;
+  position: absolute;
   display: block;
   padding: 0;
   border: 0;
@@ -192,9 +190,9 @@ a { color: inherit; text-decoration: none; }
 }
 @media (max-width: 760px) {
   .home { padding: 24px 16px 40px; }
-  .home-strip { flex-wrap: wrap; gap: 10px; }
-  .strip-side { flex-basis: 100%; justify-content: center; }
-  .signature, .signature.has-logo { order: -1; flex-basis: 100%; margin-bottom: 20px; }
+  /* On phones: 3 photos, the logo, then the other 3. */
+  .home-strip { flex-direction: column; gap: 10px; }
+  .signature, .signature.has-logo { flex-basis: auto; width: 100%; margin: 14px 0; }
   .signature.has-logo img { max-width: 320px; }
 }
 
