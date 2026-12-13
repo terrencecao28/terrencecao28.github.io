@@ -13,6 +13,15 @@
   <style>
     body { background: #0e0e0e; }
     [hidden] { display: none !important; }
+    body.locked > *:not(.lock) { display: none !important; }
+    .lock { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .lock form { width: min(340px, 100%); text-align: center; }
+    .lock input { width: 100%; font: inherit; font-size: 1rem; text-align: center; letter-spacing: .1em; color: var(--text);
+      background: #151515; border: 1px solid var(--line); border-radius: 8px; padding: 13px 16px; }
+    .lock input:focus { outline: none; border-color: #777; }
+    .lock-msg { min-height: 1.4em; margin: 12px 0 0; font-size: .85rem; color: #ff8a80; }
+    .lock.shake form { animation: shake .35s; }
+    @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
     .ed-top {
       position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
       padding: 14px var(--gutter); background: rgba(14,14,14,.96); border-bottom: 1px solid var(--line); backdrop-filter: blur(8px);
@@ -691,22 +700,61 @@
         catch (er) { $("si-msg").textContent = er.message; $("si-msg").className = "msg err"; }
       });
     }
-    if (ONLINE) {
-      const out = document.createElement("button");
-      out.className = "btn"; out.type = "button"; out.textContent = "Sign out";
-      out.addEventListener("click", () => {
-        if (OL.hasChanges() && !confirm("You have changes that aren't published yet. Sign out anyway?")) return;
-        OL.signOut();
-      });
-      document.querySelector(".ed-pub").prepend(out);
-      if (!OL.hasToken()) signInScreen();
-      else start().catch((err) => { if (err.status === 401) { localStorage.removeItem("ghToken"); signInScreen(err.message); } else toast(err.message, true); });
-    } else {
-      start().catch(() => {
-        document.body.innerHTML = `<div class="offline"><h1 style="font-family:var(--font-display);font-weight:500;color:var(--text)">Website Editor</h1>
-          <p>The editor only works on your Mac. Double-click <strong>Edit Website.command</strong> in your website folder to open it.</p></div>`;
+    // The password screen. Only a scrambled fingerprint of the password is
+    // kept here, never the password itself. (Online, changing anything also
+    // needs your GitHub key.)
+    const LOCK = { salt: "a9018de9facd46808d466c72cfbcd3f0", hash: "bb9a99885e71d0f30024a5872c013e20d71cfdd446944e66357f692af1b5e5a0", rounds: 310000 };
+    async function fingerprint(pw) {
+      const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+      const salt = new Uint8Array(LOCK.salt.match(/../g).map((h) => parseInt(h, 16)));
+      const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: LOCK.rounds }, key, 256);
+      return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+    function lockScreen() {
+      document.body.classList.add("locked");
+      const box = document.createElement("div");
+      box.className = "lock";
+      box.innerHTML = `<form><input type="password" aria-label="Password" placeholder="Password" autocomplete="current-password" autofocus>
+        <p class="lock-msg" role="status"></p></form>`;
+      document.body.append(box);
+      const form = box.querySelector("form"), input = box.querySelector("input"), msg = box.querySelector(".lock-msg");
+      input.focus();
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!input.value) return;
+        input.disabled = true; msg.textContent = "";
+        const ok = (await fingerprint(input.value)) === LOCK.hash;
+        input.disabled = false;
+        if (!ok) {
+          msg.textContent = "Wrong password";
+          input.value = ""; input.focus();
+          box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+          return;
+        }
+        sessionStorage.setItem("edUnlocked", LOCK.hash);
+        box.remove(); document.body.classList.remove("locked");
+        boot();
       });
     }
+    function boot() {
+      if (ONLINE) {
+        const out = document.createElement("button");
+        out.className = "btn"; out.type = "button"; out.textContent = "Sign out";
+        out.addEventListener("click", () => {
+          if (OL.hasChanges() && !confirm("You have changes that aren't published yet. Sign out anyway?")) return;
+          OL.signOut();
+        });
+        document.querySelector(".ed-pub").prepend(out);
+        if (!OL.hasToken()) signInScreen();
+        else start().catch((err) => { if (err.status === 401) { localStorage.removeItem("ghToken"); signInScreen(err.message); } else toast(err.message, true); });
+      } else {
+        start().catch(() => {
+          document.body.innerHTML = `<div class="offline"><h1 style="font-family:var(--font-display);font-weight:500;color:var(--text)">Website Editor</h1>
+            <p>The editor only works on your Mac. Double-click <strong>Edit Website.command</strong> in your website folder to open it.</p></div>`;
+        });
+      }
+    }
+    if (sessionStorage.getItem("edUnlocked") === LOCK.hash) boot(); else lockScreen();
   })();
   </script>
 </body>
