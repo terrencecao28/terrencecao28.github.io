@@ -1,7 +1,7 @@
 {
   "name": "Terrence Cao Photography",
   "tagline": "",
-  "description": "Terrence Cao is a photographer from Texas. Award-winning industrial, landscape, Antarctic, street and portrait photography.",
+  "description": "Terrence Cao is a photographer from Texas. Award-winning industrial, landscape, Antarctic, street, portrait, architecture, and advertisement photography.",
   "email": "terrencecao@icloud.com",
   "instagram": "https://www.instagram.com/terrence_cao_photo/",
   "formEndpoint": "",
@@ -13,5 +13,6 @@
     "galleriesPerRow": 4,
     "coverShape": "tall",
     "wideBoxHeight": 50
-  }
+  },
+  "googleVerification": ""
 }
