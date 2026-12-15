@@ -3,7 +3,7 @@
     {
       "title": "Selected Works",
       "description": "Every gallery here begins with a different way of looking: at light, at people, at places, at form. This selection brings together the photographs that capture each of those ideas most clearly, offering both a cross-section of the work and a first look for anyone new to it.",
-      "cover": "images/gallery/selected-works/firstphotolandscape-copy.jpg",
+      "cover": "images/gallery/selected-works/industrial-collapse-copy-3.jpg",
       "photos": [
         "images/gallery/selected-works/firstphotolandscape-copy.jpg",
         "images/gallery/selected-works/antarctica10-copy-4.jpg",
@@ -24,7 +24,8 @@
       ],
       "comingSoon": true,
       "wide": true,
-      "folder": "selected-works"
+      "folder": "selected-works",
+      "coverFixed": true
     },
     {
       "title": "Industrial",
@@ -33,7 +34,6 @@
       "photos": [
         "images/gallery/industrial/online/industrial1-copy.jpg",
         "images/gallery/industrial/firstphotoindustrial.jpg",
-        "images/gallery/industrial/factory1-copy.jpg",
         "images/gallery/industrial/pirate-lady-copy.jpg",
         "images/gallery/industrial/final3.jpg",
         "images/gallery/industrial/factory-lady-copy.jpg",
@@ -43,6 +43,7 @@
         "images/gallery/industrial/06a2744.jpg",
         "images/gallery/industrial/untitled-film-stills3-copy.jpg",
         "images/gallery/industrial/untitled-film-stills-2-copy.jpg",
+        "images/gallery/industrial/factory1-copy.jpg",
         "images/gallery/industrial/urbanlandscape3-copy.jpg",
         "images/gallery/industrial/urbanlandscape5-copy.jpg"
       ],
