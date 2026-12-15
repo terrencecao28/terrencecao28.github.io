@@ -29,22 +29,25 @@
     {
       "title": "Industrial",
       "description": "Industry is usually seen as noise and output, but up close it has a rhythm of its own, found in repeated motions, worn surfaces and light filtering through dust. These photographs look for the human scale within heavy work, and for the quiet beauty left behind in the machines and places it passes through.",
-      "cover": "images/gallery/industrial/firstphotoindustrial.jpg",
+      "cover": "images/gallery/industrial/online/industrial1-copy.jpg",
       "photos": [
+        "images/gallery/industrial/online/industrial1-copy.jpg",
         "images/gallery/industrial/firstphotoindustrial.jpg",
-        "images/gallery/industrial/06a2744.jpg",
         "images/gallery/industrial/factory1-copy.jpg",
-        "images/gallery/industrial/factory-lady-copy.jpg",
-        "images/gallery/industrial/final3.jpg",
-        "images/gallery/industrial/img-5928.jpg",
         "images/gallery/industrial/pirate-lady-copy.jpg",
+        "images/gallery/industrial/final3.jpg",
+        "images/gallery/industrial/factory-lady-copy.jpg",
+        "images/gallery/industrial/img-5928.jpg",
+        "images/gallery/industrial/online/industrial2-copy.jpg",
         "images/gallery/industrial/siena9-copy.jpg",
+        "images/gallery/industrial/06a2744.jpg",
         "images/gallery/industrial/untitled-film-stills3-copy.jpg",
         "images/gallery/industrial/untitled-film-stills-2-copy.jpg",
         "images/gallery/industrial/urbanlandscape3-copy.jpg",
         "images/gallery/industrial/urbanlandscape5-copy.jpg"
       ],
-      "folder": "industrial"
+      "folder": "industrial",
+      "coverFixed": true
     },
     {
       "title": "Golden",
@@ -986,6 +989,14 @@
       1714
     ],
     "images/gallery/people/online/studioportrait-copy.jpg": [
+      1800,
+      2400
+    ],
+    "images/gallery/industrial/online/industrial1-copy.jpg": [
+      1800,
+      2400
+    ],
+    "images/gallery/industrial/online/industrial2-copy.jpg": [
       1800,
       2400
     ]
