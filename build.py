@@ -28,7 +28,7 @@ OUT = os.path.join(ROOT, "_site")
 SITE_URL = "https://terrencecaophoto.com"
 
 # Copied online exactly as they are. Nothing else in the folder is published.
-PUBLIC = ["css", "js", "images", "content", "robots.txt", "CNAME"]
+PUBLIC = ["css", "js", "images", "content", "robots.txt", "CNAME", "favicon.ico"]
 # Addresses a gallery can't use, because the site already uses them.
 RESERVED = {"index", "galleries", "gallery", "about", "contact", "award", "awards", "404",
             "css", "js", "images", "content", "sitemap", "robots", "photos", "add-photos", "edit", "editor"}
