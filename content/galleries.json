@@ -110,11 +110,15 @@
         "images/gallery/street/flash7-copy.jpg",
         "images/gallery/street/siena10-copy.jpg",
         "images/gallery/street/siena21-copy.jpg",
+        "images/gallery/street/online/sydney13-copy.jpg",
         "images/gallery/street/siena29-copy.jpg",
         "images/gallery/street/siena30-copy.jpg",
+        "images/gallery/street/online/sydney11-copy.jpg",
         "images/gallery/street/siena34-copy.jpg",
+        "images/gallery/street/online/sydney10-copy.jpg",
         "images/gallery/street/siena36-copy.jpg",
         "images/gallery/street/siena38-copy.jpg",
+        "images/gallery/street/online/sydney12-copy.jpg",
         "images/gallery/street/siena40-copy.jpg",
         "images/gallery/street/siena45-copy.jpg",
         "images/gallery/street/online/siena37-copy.jpg"
@@ -1061,6 +1065,22 @@
       1800
     ],
     "images/gallery/silver-earth/online/melbourne7-copy.jpg": [
+      1800,
+      2400
+    ],
+    "images/gallery/street/online/sydney11-copy.jpg": [
+      2400,
+      1800
+    ],
+    "images/gallery/street/online/sydney12-copy.jpg": [
+      2400,
+      1800
+    ],
+    "images/gallery/street/online/sydney13-copy.jpg": [
+      2400,
+      1800
+    ],
+    "images/gallery/street/online/sydney10-copy.jpg": [
       1800,
       2400
     ]
