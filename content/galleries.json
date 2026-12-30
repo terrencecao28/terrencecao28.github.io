@@ -51,24 +51,6 @@
       "coverFixed": true
     },
     {
-      "title": "Golden",
-      "description": "For a few minutes at either end of the day, the light turns warm and low and changes everything it touches. Corridors, faces and skylines take on a glow they never have at noon. Gold has always stood for what is rare and precious, and some of these photographs find it beyond the sky, in gilded domes, ornate ceilings and surfaces that shine like treasure. This gallery is about chasing those brief, valuable moments and seeing familiar places as if for the first time.",
-      "cover": "images/gallery/golden/firstphotogolden.jpg",
-      "photos": [
-        "images/gallery/golden/firstphotogolden.jpg",
-        "images/gallery/golden/55b73f46-5396-44c8-a9a7-c1cd087b49cfalisa-copy.jpg",
-        "images/gallery/golden/cao-a-architecture-2.jpg",
-        "images/gallery/golden/cao-a-landscape-12.jpg",
-        "images/gallery/golden/chile3-copy-2.jpg",
-        "images/gallery/golden/florence-bridge-copy.jpg",
-        "images/gallery/golden/hungary1.jpg",
-        "images/gallery/golden/img-3496.jpg",
-        "images/gallery/golden/landscape1-copy.jpg",
-        "images/gallery/golden/siena44-copy.jpg"
-      ],
-      "folder": "golden"
-    },
-    {
       "title": "Antarctic",
       "description": "Antarctica is one of the last places on Earth shaped almost entirely by nature. Its scale is hard to grasp: ice rises like architecture, and life endures in conditions that seem impossible. These photographs try to hold both at once, the vastness of the continent and the closeness of the animals that call it home.",
       "cover": "images/gallery/antarctic/firstphotoantarctic.jpg",
@@ -90,68 +72,6 @@
         "images/gallery/antarctic/seal11-copy.jpg"
       ],
       "folder": "antarctic"
-    },
-    {
-      "title": "Tangible",
-      "description": "Still life is an act of attention, giving a single object the time and light it rarely receives. Whether something made to be sold or something grown in the dark, each subject is studied for its texture, color and shape until it becomes more than simply what it is. The objects here are tangible in the truest sense, things you could pick up and hold, yet the camera lets you feel their surfaces without ever touching them.",
-      "cover": "images/gallery/stills/firstphotostills.jpg",
-      "photos": [
-        "images/gallery/stills/firstphotostills.jpg",
-        "images/gallery/stills/advertisement1-copy.jpg",
-        "images/gallery/stills/advertisement2-copy.jpg",
-        "images/gallery/stills/advertisement3-copy.jpg",
-        "images/gallery/stills/advertisement7-copy.jpg",
-        "images/gallery/stills/advertisement8-copy.jpg",
-        "images/gallery/stills/fan1-copy.jpg",
-        "images/gallery/stills/flora1-copy.jpg",
-        "images/gallery/stills/flora2-copy.jpg",
-        "images/gallery/stills/flora3-copy.jpg",
-        "images/gallery/stills/studio-emulation1-copy.jpg"
-      ],
-      "folder": "stills"
-    },
-    {
-      "title": "Shapes",
-      "description": "Cities are full of geometry that goes unnoticed in passing. Stripped of color and context, a facade becomes a pattern, a roofline becomes a curve, and a building becomes a study in light and shadow. This gallery is about finding order and rhythm in the structures we live among.",
-      "cover": "images/gallery/shapes/firstphotoshapes.jpg",
-      "photos": [
-        "images/gallery/shapes/firstphotoshapes.jpg",
-        "images/gallery/shapes/archi2-copy.jpg",
-        "images/gallery/shapes/archi7-copy.jpg",
-        "images/gallery/shapes/architecture1.jpg",
-        "images/gallery/shapes/architecture5-copy.jpg",
-        "images/gallery/shapes/bauhaus3-copy.jpg",
-        "images/gallery/shapes/cactus1-copy.jpg",
-        "images/gallery/shapes/img-2859.jpg",
-        "images/gallery/shapes/img-3499.jpg",
-        "images/gallery/shapes/top-program2-copy.jpg",
-        "images/gallery/shapes/toparchitecture2-copy.jpg"
-      ],
-      "folder": "shapes"
-    },
-    {
-      "title": "Vistas",
-      "description": "Some places are best understood from a distance, where mountains, coastlines and old towns settle into a single view. These landscapes are about the feeling of arriving somewhere new and taking it all in, along with the space, history and weather that make each place unlike anywhere else. A vista is more than a view; it is the moment a whole place opens up before you at once.",
-      "cover": "images/gallery/landscape/firstphotolandscape.jpg",
-      "photos": [
-        "images/gallery/landscape/firstphotolandscape.jpg",
-        "images/gallery/landscape/06a3047.jpg",
-        "images/gallery/landscape/img-4169.jpg",
-        "images/gallery/landscape/img-4178.jpg",
-        "images/gallery/landscape/img-4181.jpg",
-        "images/gallery/landscape/ranch1-copy.jpg",
-        "images/gallery/landscape/screenshot-2026-11-17-at-8-41-47-pm.jpg",
-        "images/gallery/landscape/siena3-copy.jpg",
-        "images/gallery/landscape/siena7-copy.jpg",
-        "images/gallery/landscape/siena18-copy.jpg",
-        "images/gallery/landscape/siena19-copy.jpg",
-        "images/gallery/landscape/siena25-copy.jpg",
-        "images/gallery/landscape/siena26-copy.jpg",
-        "images/gallery/landscape/swiss3.jpg",
-        "images/gallery/landscape/swiss4.jpg",
-        "images/gallery/landscape/tuscan-landscape5-copy.jpg"
-      ],
-      "folder": "landscape"
     },
     {
       "title": "Presence",
@@ -200,6 +120,124 @@
         "images/gallery/street/online/siena37-copy.jpg"
       ],
       "folder": "street"
+    },
+    {
+      "title": "Vistas",
+      "description": "Some places are best understood from a distance, where mountains, coastlines and old towns settle into a single view. These landscapes are about the feeling of arriving somewhere new and taking it all in, along with the space, history and weather that make each place unlike anywhere else. A vista is more than a view; it is the moment a whole place opens up before you at once.",
+      "cover": "images/gallery/landscape/firstphotolandscape.jpg",
+      "photos": [
+        "images/gallery/landscape/firstphotolandscape.jpg",
+        "images/gallery/landscape/img-4169.jpg",
+        "images/gallery/landscape/img-4181.jpg",
+        "images/gallery/landscape/siena3-copy.jpg",
+        "images/gallery/landscape/online/queenstown5-copy-2.jpg",
+        "images/gallery/landscape/siena7-copy.jpg",
+        "images/gallery/landscape/siena18-copy.jpg",
+        "images/gallery/landscape/online/queenstown1-copy-2.jpg",
+        "images/gallery/landscape/siena19-copy.jpg",
+        "images/gallery/landscape/siena25-copy.jpg",
+        "images/gallery/landscape/siena26-copy.jpg",
+        "images/gallery/landscape/swiss3.jpg",
+        "images/gallery/landscape/swiss4.jpg",
+        "images/gallery/landscape/tuscan-landscape5-copy.jpg"
+      ],
+      "folder": "landscape",
+      "removed": [
+        "images/gallery/landscape/img-4178.jpg",
+        "images/gallery/landscape/06a3047.jpg",
+        "images/gallery/landscape/screenshot-2026-11-17-at-8-41-47-pm.jpg",
+        "images/gallery/landscape/ranch1-copy.jpg"
+      ]
+    },
+    {
+      "title": "Silver Earth",
+      "description": "",
+      "cover": "",
+      "photos": [
+        "images/gallery/silver-earth/online/melbourne5-copy.jpg",
+        "images/gallery/silver-earth/online/queenstown2-copy.jpg",
+        "images/gallery/silver-earth/online/melbourne6-copy.jpg",
+        "images/gallery/silver-earth/online/queenstown4-copy.jpg",
+        "images/gallery/silver-earth/online/melbourne4-copy.jpg",
+        "images/gallery/silver-earth/online/queenstown3-copy.jpg",
+        "images/gallery/silver-earth/online/melbourne1-copy.jpg",
+        "images/gallery/silver-earth/online/melbourne7-copy.jpg",
+        "images/gallery/silver-earth/online/melbourne2psd-copy.jpg"
+      ],
+      "folder": "silver-earth"
+    },
+    {
+      "title": "Shapes",
+      "description": "Cities are full of geometry that goes unnoticed in passing. Stripped of color and context, a facade becomes a pattern, a roofline becomes a curve, and a building becomes a study in light and shadow. This gallery is about finding order and rhythm in the structures we live among.",
+      "cover": "images/gallery/shapes/firstphotoshapes.jpg",
+      "photos": [
+        "images/gallery/shapes/firstphotoshapes.jpg",
+        "images/gallery/shapes/archi2-copy.jpg",
+        "images/gallery/shapes/architecture1.jpg",
+        "images/gallery/shapes/architecture5-copy.jpg",
+        "images/gallery/shapes/img-3499.jpg",
+        "images/gallery/shapes/toparchitecture2-copy.jpg",
+        "images/gallery/shapes/online/sydney5-copy-2.jpg",
+        "images/gallery/shapes/online/sydney1-copy.jpg",
+        "images/gallery/shapes/online/sydney2-copy.jpg",
+        "images/gallery/shapes/online/sydney7-copy.jpg",
+        "images/gallery/shapes/online/sydney8-copy.jpg"
+      ],
+      "folder": "shapes",
+      "removed": [
+        "images/gallery/shapes/cactus1-copy.jpg",
+        "images/gallery/shapes/bauhaus3-copy.jpg",
+        "images/gallery/shapes/archi7-copy.jpg",
+        "images/gallery/shapes/top-program2-copy.jpg",
+        "images/gallery/shapes/img-2859.jpg"
+      ]
+    },
+    {
+      "title": "Golden",
+      "description": "For a few minutes at either end of the day, the light turns warm and low and changes everything it touches. Corridors, faces and skylines take on a glow they never have at noon. Gold has always stood for what is rare and precious, and some of these photographs find it beyond the sky, in gilded domes, ornate ceilings and surfaces that shine like treasure. This gallery is about chasing those brief, valuable moments and seeing familiar places as if for the first time.",
+      "cover": "images/gallery/golden/firstphotogolden.jpg",
+      "photos": [
+        "images/gallery/golden/firstphotogolden.jpg",
+        "images/gallery/golden/55b73f46-5396-44c8-a9a7-c1cd087b49cfalisa-copy.jpg",
+        "images/gallery/golden/cao-a-architecture-2.jpg",
+        "images/gallery/golden/cao-a-landscape-12.jpg",
+        "images/gallery/golden/chile3-copy-2.jpg",
+        "images/gallery/golden/florence-bridge-copy.jpg",
+        "images/gallery/golden/hungary1.jpg",
+        "images/gallery/golden/img-3496.jpg",
+        "images/gallery/golden/landscape1-copy.jpg",
+        "images/gallery/golden/siena44-copy.jpg"
+      ],
+      "folder": "golden"
+    },
+    {
+      "title": "Land Down Under",
+      "description": "Australia's wildlife evolved in isolation, and it shows. Few places feel as untamed: the land stretches endlessly, and its animals carry their young in pouches across red earth or sleep through the heat in eucalyptus shade. These photographs try to hold both at once: the scale of the land and the intimacy of the creatures that call it home.",
+      "cover": "",
+      "photos": [
+        "images/gallery/land-down-under/online/sydney15-copy-3.jpg"
+      ],
+      "comingSoon": true,
+      "folder": "land-down-under"
+    },
+    {
+      "title": "Tangible",
+      "description": "Still life is an act of attention, giving a single object the time and light it rarely receives. Whether something made to be sold or something grown in the dark, each subject is studied for its texture, color and shape until it becomes more than simply what it is. The objects here are tangible in the truest sense, things you could pick up and hold, yet the camera lets you feel their surfaces without ever touching them.",
+      "cover": "images/gallery/stills/firstphotostills.jpg",
+      "photos": [
+        "images/gallery/stills/firstphotostills.jpg",
+        "images/gallery/stills/advertisement1-copy.jpg",
+        "images/gallery/stills/advertisement2-copy.jpg",
+        "images/gallery/stills/advertisement3-copy.jpg",
+        "images/gallery/stills/advertisement7-copy.jpg",
+        "images/gallery/stills/advertisement8-copy.jpg",
+        "images/gallery/stills/fan1-copy.jpg",
+        "images/gallery/stills/flora1-copy.jpg",
+        "images/gallery/stills/flora2-copy.jpg",
+        "images/gallery/stills/flora3-copy.jpg",
+        "images/gallery/stills/studio-emulation1-copy.jpg"
+      ],
+      "folder": "stills"
     },
     {
       "title": "Action",
@@ -251,13 +289,6 @@
     },
     {
       "title": "Safari",
-      "description": "",
-      "cover": "",
-      "photos": [],
-      "comingSoon": true
-    },
-    {
-      "title": "Land Down Under",
       "description": "",
       "cover": "",
       "photos": [],
@@ -665,10 +696,6 @@
       1920,
       2400
     ],
-    "images/gallery/landscape/06a3047.jpg": [
-      2400,
-      1600
-    ],
     "images/gallery/landscape/firstphotolandscape.jpg": [
       2400,
       1767
@@ -677,21 +704,9 @@
       2400,
       1580
     ],
-    "images/gallery/landscape/img-4178.jpg": [
-      1600,
-      2400
-    ],
     "images/gallery/landscape/img-4181.jpg": [
       2400,
       1600
-    ],
-    "images/gallery/landscape/ranch1-copy.jpg": [
-      2400,
-      1631
-    ],
-    "images/gallery/landscape/screenshot-2026-11-17-at-8-41-47-pm.jpg": [
-      2400,
-      1547
     ],
     "images/gallery/landscape/siena18-copy.jpg": [
       2400,
@@ -849,10 +864,6 @@
       2400,
       1600
     ],
-    "images/gallery/shapes/archi7-copy.jpg": [
-      2400,
-      1600
-    ],
     "images/gallery/shapes/architecture1.jpg": [
       2400,
       1600
@@ -861,29 +872,13 @@
       2400,
       1600
     ],
-    "images/gallery/shapes/bauhaus3-copy.jpg": [
-      1600,
-      2400
-    ],
-    "images/gallery/shapes/cactus1-copy.jpg": [
-      1616,
-      2400
-    ],
     "images/gallery/shapes/firstphotoshapes.jpg": [
       1939,
       2400
     ],
-    "images/gallery/shapes/img-2859.jpg": [
-      2400,
-      1800
-    ],
     "images/gallery/shapes/img-3499.jpg": [
       1600,
       2400
-    ],
-    "images/gallery/shapes/top-program2-copy.jpg": [
-      2400,
-      1600
     ],
     "images/gallery/shapes/toparchitecture2-copy.jpg": [
       1919,
@@ -998,6 +993,74 @@
       2400
     ],
     "images/gallery/industrial/online/industrial2-copy.jpg": [
+      1800,
+      2400
+    ],
+    "images/gallery/land-down-under/online/sydney15-copy-3.jpg": [
+      2400,
+      1800
+    ],
+    "images/gallery/shapes/online/sydney5-copy-2.jpg": [
+      1800,
+      2400
+    ],
+    "images/gallery/shapes/online/sydney1-copy.jpg": [
+      2400,
+      1800
+    ],
+    "images/gallery/shapes/online/sydney2-copy.jpg": [
+      1800,
+      2400
+    ],
+    "images/gallery/shapes/online/sydney7-copy.jpg": [
+      1801,
+      2400
+    ],
+    "images/gallery/shapes/online/sydney8-copy.jpg": [
+      2400,
+      2400
+    ],
+    "images/gallery/landscape/online/queenstown1-copy-2.jpg": [
+      2400,
+      1800
+    ],
+    "images/gallery/landscape/online/queenstown5-copy-2.jpg": [
+      2400,
+      1350
+    ],
+    "images/gallery/silver-earth/online/queenstown2-copy.jpg": [
+      2400,
+      1350
+    ],
+    "images/gallery/silver-earth/online/queenstown3-copy.jpg": [
+      2400,
+      1800
+    ],
+    "images/gallery/silver-earth/online/queenstown4-copy.jpg": [
+      1800,
+      2400
+    ],
+    "images/gallery/silver-earth/online/melbourne1-copy.jpg": [
+      2400,
+      1800
+    ],
+    "images/gallery/silver-earth/online/melbourne2psd-copy.jpg": [
+      2400,
+      1800
+    ],
+    "images/gallery/silver-earth/online/melbourne4-copy.jpg": [
+      2400,
+      1800
+    ],
+    "images/gallery/silver-earth/online/melbourne5-copy.jpg": [
+      2400,
+      1800
+    ],
+    "images/gallery/silver-earth/online/melbourne6-copy.jpg": [
+      2400,
+      1800
+    ],
+    "images/gallery/silver-earth/online/melbourne7-copy.jpg": [
       1800,
       2400
     ]
