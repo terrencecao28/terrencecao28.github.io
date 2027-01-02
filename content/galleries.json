@@ -144,7 +144,8 @@
         "images/gallery/landscape/swiss3.jpg",
         "images/gallery/landscape/swiss4.jpg",
         "images/gallery/landscape/tuscan-landscape5-copy.jpg",
-        "images/gallery/landscape/online/aukland1-copy.jpg"
+        "images/gallery/landscape/online/aukland1-copy.jpg",
+        "images/gallery/landscape/online/aukland6-copy.jpg"
       ],
       "folder": "landscape",
       "removed": [
@@ -168,7 +169,8 @@
         "images/gallery/silver-earth/online/melbourne1-copy.jpg",
         "images/gallery/silver-earth/online/melbourne7-copy.jpg",
         "images/gallery/silver-earth/online/melbourne2psd-copy.jpg",
-        "images/gallery/silver-earth/online/queenstown6-copy.jpg"
+        "images/gallery/silver-earth/online/queenstown6-copy.jpg",
+        "images/gallery/silver-earth/online/aukland5-copy.jpg"
       ],
       "folder": "silver-earth"
     },
@@ -1072,6 +1074,14 @@
     "images/gallery/landscape/online/aukland1-copy.jpg": [
       2400,
       1350
+    ],
+    "images/gallery/landscape/online/aukland6-copy.jpg": [
+      2400,
+      1350
+    ],
+    "images/gallery/silver-earth/online/aukland5-copy.jpg": [
+      2400,
+      1576
     ]
   }
 }
