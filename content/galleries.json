@@ -223,7 +223,13 @@
       "description": "The continent of Oceania evolved in isolation, and it shows. Few places feel as untamed: the land stretches endlessly, and its animals carry their young in pouches across red earth or sleep through the heat in eucalyptus shade. These photographs try to hold both at once: the scale of the land and the intimacy of the creatures that call it home.",
       "cover": "",
       "photos": [
-        "images/gallery/land-down-under/online/sydney15-copy-3.jpg"
+        "images/gallery/land-down-under/online/sydney15-copy-3.jpg",
+        "images/gallery/land-down-under/online/aukland2-copy.jpg",
+        "images/gallery/land-down-under/online/melbourne9-copy.jpg",
+        "images/gallery/land-down-under/online/aukland3-copy.jpg",
+        "images/gallery/land-down-under/online/melbourne8-copy.jpg",
+        "images/gallery/land-down-under/online/aukland8-copy.jpg",
+        "images/gallery/land-down-under/online/aukland7-copy-2.jpg"
       ],
       "comingSoon": true,
       "folder": "land-down-under"
@@ -1082,6 +1088,30 @@
     "images/gallery/silver-earth/online/aukland5-copy.jpg": [
       2400,
       1576
+    ],
+    "images/gallery/land-down-under/online/aukland2-copy.jpg": [
+      2400,
+      1600
+    ],
+    "images/gallery/land-down-under/online/aukland3-copy.jpg": [
+      2400,
+      1350
+    ],
+    "images/gallery/land-down-under/online/aukland8-copy.jpg": [
+      2400,
+      1350
+    ],
+    "images/gallery/land-down-under/online/aukland7-copy-2.jpg": [
+      2400,
+      1600
+    ],
+    "images/gallery/land-down-under/online/melbourne8-copy.jpg": [
+      2400,
+      1800
+    ],
+    "images/gallery/land-down-under/online/melbourne9-copy.jpg": [
+      2400,
+      1800
     ]
   }
 }
