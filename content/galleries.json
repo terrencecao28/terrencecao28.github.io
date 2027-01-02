@@ -229,7 +229,11 @@
         "images/gallery/land-down-under/online/aukland3-copy.jpg",
         "images/gallery/land-down-under/online/melbourne8-copy.jpg",
         "images/gallery/land-down-under/online/aukland8-copy.jpg",
-        "images/gallery/land-down-under/online/aukland7-copy-2.jpg"
+        "images/gallery/land-down-under/online/aukland7-copy-3.jpg",
+        "images/gallery/land-down-under/online/melbourne10-copy-2.jpg",
+        "images/gallery/land-down-under/online/melbourne11-copy-2.jpg",
+        "images/gallery/land-down-under/online/melbourne13-copy-2.jpg",
+        "images/gallery/land-down-under/online/melbourne14-copy-2.jpg"
       ],
       "comingSoon": true,
       "folder": "land-down-under"
@@ -1101,15 +1105,31 @@
       2400,
       1350
     ],
-    "images/gallery/land-down-under/online/aukland7-copy-2.jpg": [
-      2400,
-      1600
-    ],
     "images/gallery/land-down-under/online/melbourne8-copy.jpg": [
       2400,
       1800
     ],
     "images/gallery/land-down-under/online/melbourne9-copy.jpg": [
+      2400,
+      1800
+    ],
+    "images/gallery/land-down-under/online/aukland7-copy-3.jpg": [
+      2400,
+      1600
+    ],
+    "images/gallery/land-down-under/online/melbourne10-copy-2.jpg": [
+      2400,
+      1800
+    ],
+    "images/gallery/land-down-under/online/melbourne11-copy-2.jpg": [
+      2400,
+      1800
+    ],
+    "images/gallery/land-down-under/online/melbourne13-copy-2.jpg": [
+      2400,
+      1800
+    ],
+    "images/gallery/land-down-under/online/melbourne14-copy-2.jpg": [
       2400,
       1800
     ]
