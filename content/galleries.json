@@ -177,7 +177,7 @@
     {
       "title": "Shapes",
       "description": "Cities are full of geometry that goes unnoticed in passing. Stripped of color and context, a facade becomes a pattern, a roofline becomes a curve, and a building becomes a study in light and shadow. This gallery is about finding order and rhythm in the structures we live among.",
-      "cover": "images/gallery/shapes/firstphotoshapes.jpg",
+      "cover": "images/gallery/shapes/online/sydney7-copy.jpg",
       "photos": [
         "images/gallery/shapes/firstphotoshapes.jpg",
         "images/gallery/shapes/archi2-copy.jpg",
@@ -198,7 +198,8 @@
         "images/gallery/shapes/archi7-copy.jpg",
         "images/gallery/shapes/top-program2-copy.jpg",
         "images/gallery/shapes/img-2859.jpg"
-      ]
+      ],
+      "coverFixed": true
     },
     {
       "title": "Golden",
@@ -221,7 +222,7 @@
     {
       "title": "Land Down Under",
       "description": "The continent of Oceania evolved in isolation, and it shows. Few places feel as untamed: the land stretches endlessly, and its animals carry their young in pouches across red earth or sleep through the heat in eucalyptus shade. These photographs try to hold both at once: the scale of the land and the intimacy of the creatures that call it home.",
-      "cover": "",
+      "cover": "images/gallery/land-down-under/online/melbourne14-copy-2.jpg",
       "photos": [
         "images/gallery/land-down-under/online/sydney15-copy-3.jpg",
         "images/gallery/land-down-under/online/aukland2-copy.jpg",
@@ -236,7 +237,8 @@
         "images/gallery/land-down-under/online/melbourne14-copy-2.jpg"
       ],
       "comingSoon": true,
-      "folder": "land-down-under"
+      "folder": "land-down-under",
+      "coverFixed": true
     },
     {
       "title": "Tangible",
